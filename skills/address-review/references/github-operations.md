@@ -14,10 +14,10 @@ With Git, set `expected` to the validated head SHA, `candidate` to the validated
 
 ```sh
 git merge-base --is-ancestor "$expected" "$candidate" &&
-  git push --force-with-lease="$ref:$expected" "$remote" "$candidate:$ref"
+  git push --no-follow-tags --force-with-lease="$ref:$expected" "$remote" "$candidate:$ref"
 ```
 
-The ancestry check enforces the fast-forward and the lease guards the expected head at push time. An integration may use an equivalent conditional update that guarantees both. If the available tools cannot enforce both conditions, preserve the fix locally and report the publication blocker.
+The ancestry check enforces the fast-forward and the lease guards the expected head at push time. The `--no-follow-tags` flag prevents Git from publishing reachable annotated tags when `push.followTags` is enabled. An integration may use an equivalent conditional update that guarantees both conditions and updates only the PR branch. If the available tools cannot enforce both conditions, preserve the fix locally and report the publication blocker.
 
 Read the PR head back from GitHub and confirm the intended fixes are present on the current revision. On a timeout or ambiguous result, check the remote state before retrying. On a concurrent update or rejected push, diagnose the cause and retry only when a safe, authorized recovery is available. If publication remains blocked, preserve the work and record the reason. When all dispositions can be verified on the existing PR head, proceed without creating a commit.
 
