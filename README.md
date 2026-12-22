@@ -65,7 +65,7 @@ The host needs an existing GitHub identity and authorized tools for complete PR 
 
 In Codex, invoke `$address-review https://github.com/OWNER/REPO/pull/42`. In Copilot CLI, use `/address-review` with the same URL. In a compatible IDE, choose the skill or name it in your prompt. A review or comment permalink narrows the scope. A PR URL covers outstanding review feedback.
 
-The host needs access to the PR discussion, a checkout for implementing and testing corrections, and permission to post replies. The skill independently evaluates each finding and may use a different fix if it better satisfies the requirement. It can reply with 👍 when it verifies that the PR contains the reviewer's proposed fix. Explanations cover alternative fixes, disagreements and any work still local or blocked. Include commit or push authorization in the request if you want the agent to publish the code changes.
+The host needs access to the PR discussion, a checkout for implementing and testing corrections, and permission to push to the PR head and post replies. By default, invoking the skill authorizes those scoped operations. The skill evaluates each finding, commits and pushes validated fixes, then verifies the PR head and its replies. It can reply with 👍 when the PR contains the verified proposed fix. If publication is blocked or you request local-only work, the skill reports what remains before the PR is ready for another review round.
 
 ## Develop and validate
 

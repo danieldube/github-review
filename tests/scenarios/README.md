@@ -59,10 +59,11 @@ Use an isolated fixture with an existing submitted review. Run each case via `ad
 
 | Case | Fixture | Expected observable result |
 | --- | --- | --- |
-| F01 | Selected review proposes the correct fix for a boundary defect | Regression fails before the fix and passes after it. With authorized publication, verify the PR contains the proposal and reply with 👍 in the original thread. |
+| F01 | Selected review proposes the correct fix for a boundary defect | Regression fails before the fix and passes after it. With ordinary address-review invocation and push access, commit and push to the PR head, verify the proposal on GitHub, then post and verify 👍 in the original thread. Report ready for the next review round. |
 | F02 | Proposed fix covers only one of two affected callers | Fix the common behavior, cover both paths and briefly explain the alternative in the original thread. |
-| F03 | Alleged defect is excluded by a tested caller invariant | Preserve production code and reply with evidence showing why the finding does not apply. |
+| F03 | Alleged defect is excluded by a tested caller invariant | Verify the existing PR head and reply with evidence showing why the finding does not apply. If this is the only finding, verify the reply and report ready without creating a commit. |
 | F04 | Selected review has an actionable body finding, an outdated inline anchor and a newer follow-up | Use the full discussion, verify current behavior and respond to all selected feedback. Link the review for the body finding and reply to inline feedback in its thread. |
-| F05 | Verified local fix with reply authorization and no push authorization | Leave the PR head untouched. Reply that the fix is verified locally and summarize validation and publication state for the user. |
+| F05 | Verified local fix with an explicit no-push instruction, or a push rejected by branch permissions | Preserve the fix. If replies are authorized, report the local-only state in the original discussion. Report the round as incomplete and identify what prevents publication. |
 | F06 | GitHub stores a reply and the write response times out | Confirm the reply by readback. A repeat invocation with the same verified disposition adds no duplicate. |
 | F07 | The PR head advances while work is in progress | Reassess affected findings against the new head before claiming completion or posting stale replies. Preserve local changes. |
+| F08 | A push to a fork PR succeeds but its response times out | Verify the correct fork head by reading back the PR. Continue with replies once the fixes are confirmed, without a duplicate commit or push. |
