@@ -2,9 +2,19 @@
 
 ## Identify the work
 
-Resolve a PR URL or number, review URL or ID, or comment permalink to one repository and PR. Prefer an explicit review or comment selection. A PR-only request covers outstanding review feedback on that PR. Confirm material ambiguity before editing or replying. Verify the authenticated identity, the base and head revisions, and the actual head repository and ref, including fork PRs. If the current checkout holds unrelated work, use an isolated checkout when available. Preserve existing edits and avoid destructive branch operations.
+Resolve a PR URL or number, review URL or ID, or comment permalink to one repository and PR. Prefer an explicit review or comment selection. A PR-only request covers outstanding review feedback on that PR. Confirm material ambiguity before editing or replying. Verify the authenticated identity, the base and head revisions, and the actual head repository and ref, including fork PRs.
 
 Using an existing authorized integration, retrieve the PR description and diff, commit history, submitted reviews with their bodies, and inline threads with replies, including outdated and resolved threads for context. Read relevant timeline comments and follow pagination at every level. For a selected review, collect its inline comments and actionable summary findings, with surrounding discussion for context. For a PR-only request, use the history to identify outstanding findings and existing verified dispositions. Account for each selected review comment that calls for a response, including questions and follow-ups. Acknowledge purely informational comments when the user asks for an answer to every comment.
+
+## Check out the current PR
+
+Use fresh PR metadata and fetch the actual head ref from the verified head repository, or fetch the base repository's GitHub PR head ref (`refs/pull/<number>/head`). Verify that the fetched commit matches the recorded head SHA, then check out that exact commit before evaluating or editing code, for example as a detached HEAD. Fetch the recorded base and prior revisions as needed for comparisons. A cached branch or synthetic merge ref does not establish the PR head. Keep the verified head repository and branch as the publication target regardless of the ref used for fetching.
+
+Prefer a temporary worktree or clone owned by this round. Leave the user's branch, index, stashes, and tracked, untracked and ignored files untouched. If isolation is unavailable, explain the blocker and propose a safe alternative before changing the user's checkout. Continue independent read-only assessment where possible. If the exact checkout cannot be verified, report the limitation and withhold fixes and replies that require local verification.
+
+If GitHub's head advances, preserve your work and fetch and verify the new head before reassessing findings, reapplying applicable changes and rerunning affected checks. Follow the publication rules below when the revision changes after approval.
+
+On every exit, including a blocker or declined publication, remove only temporary checkouts and refs created by this round. Before removing them, ensure any unpublished fixes remain reachable from a local recovery branch in a repository that will survive cleanup. Preserve the checkout if it contains uncommitted fixes or you cannot verify recovery. Report the recovery branch or retained checkout path and any cleanup failure.
 
 ## Manual approval
 

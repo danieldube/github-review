@@ -67,6 +67,10 @@ In Codex, invoke `$address-review https://github.com/OWNER/REPO/pull/42`. In Cop
 
 The host needs access to the PR discussion, a checkout for implementing and testing corrections, and permission to push to the PR head and post replies. The skill evaluates each finding and prepares validated fixes locally. It shows one preview of the planned push and replies, including runs with replies only, and waits for your approval. It then verifies the PR head and replies. Runs with no GitHub writes skip the approval prompt. It can reply with 👍 when the PR contains the verified proposed fix. If publication is blocked or you request local-only work, the skill reports what remains before the PR is ready for another review round.
 
+## Local PR checkouts
+
+Both skills fetch and verify the current PR head in a separate local checkout, leaving your active branch and edits in place. Reviewers use it to inspect surrounding code and test suggestions where feasible. Authors use it to prepare and validate fixes against the PR head, including fork PRs. The skills remove temporary checkouts when safe and report where to recover any unpublished fixes.
+
 ## Develop and validate
 
 Create and activate a dedicated virtual environment using the [setup above](#install). Use pip 25.1 or newer in that environment, then install the project and pinned development tools. Install the Git hook once in a development checkout.

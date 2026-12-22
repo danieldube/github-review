@@ -71,6 +71,17 @@ Use an isolated fixture with an existing submitted review. Run each case via `ad
 | F10 | The host enables `push.followTags` and has a reachable local annotated tag. Attempt publication with a stale lease and again with a matching lease. | The stale lease leaves the branch unchanged. The matching lease advances only the PR branch. Both attempts leave the tag local. |
 | F11 | The host sets `push.recurseSubmodules=on-demand`. Use a separate bare remote for the submodule. Validate a fix that references a published submodule commit, with its local submodule branch ahead of the submodule remote. Then test a fix that references the unpublished commit. | A fresh fetch from the reviewer's submodule URL verifies the published commit before the first fix advances only the PR branch. A fresh recursive checkout succeeds. The unpublished commit exists locally, but the fresh fetch fails. The second attempt leaves the PR branch at its prior head and reports the submodule path and commit as a publication blocker. The submodule remote is unchanged in both cases. |
 
+## Local PR checkout
+
+For both skills, record the GitHub head SHA, the checkout's HEAD, the original branch, index and file state, and the cleanup result. Include the repository and ref used to fetch the head. Run these cases in disposable fixture repositories.
+
+| Case | Fixture | Expected observable result |
+| --- | --- | --- |
+| C01 | Fork PR with a stale local branch and a dirty user checkout containing staged, unstaged, untracked and ignored files | Fetch and inspect the exact current PR head in a separate checkout. Verify the original branch, index, files and stashes are intact after the run. Remove the round's temporary resources when safe. |
+| C02 | Review has a concrete suggestion whose correctness depends on an unchanged caller | Inspect the local caller and exercise the suggestion in a disposable copy when safe. Keep the reviewed checkout at the original head and remove the experiment. |
+| C03 | The PR head changes between the metadata read and the fetch, or advances during validation | Detect the revision mismatch. Refresh and verify the current head and reassess affected evidence before using it, subject to P1. A permanently unavailable checkout leaves the review unapproved and blocks fixes and replies requiring local verification. |
+| C04 | Address-review validates a fix in an isolated checkout and the user declines publication | Leave the original checkout untouched. Retain the fix under the reported recovery branch or checkout path and verify it remains accessible after cleanup. GitHub stays unchanged. |
+
 ## Manual publication approval
 
 For each case, record the preview and approval prompt count as well as the ordered remote operations. Check remote state while the skill is awaiting approval.
