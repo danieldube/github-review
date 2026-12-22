@@ -3,14 +3,14 @@ name: address-review
 description: Address feedback on an existing GitHub pull request. Use when asked to assess review findings, make and publish justified fixes with regression tests, and reply to reviewers on a PR or review identified by URL or ID.
 license: MIT
 metadata:
-  version: "0.2.3"
+  version: "0.2.4"
 ---
 
 # Address a GitHub pull request review
 
 Work from the PR author's side. Independently evaluate each finding against the intended behavior and current code, resolve justified defects, and account for each in-scope review comment on GitHub.
 
-1. **Identify the review and check out the PR.** Read [GitHub operations](references/github-operations.md) to resolve the target, recover the full discussion and find the current PR head. Fetch and verify that revision in an isolated local checkout before evaluating fixes.
+1. **Identify the review and check out the PR.** Read [GitHub operations](references/github-operations.md) to resolve the target, recover the full discussion and find the current PR head. Fetch and verify that revision in the developer's existing working tree by default before evaluating fixes.
 2. **Evaluate and fix.** Follow the [engineering workflow](references/workflow.md). Establish the underlying problem before choosing a fix. Use test-driven development where the concern is testable and verify an alternative against the same requirement. Explain disagreements with evidence.
 3. **Validate.** Run focused regression checks and applicable repository checks. Track each comment through validation, including findings already addressed, disagreements, questions and blocked fixes.
 4. **Prepare publication and request approval.** Prepare any validated fix commit locally and draft all replies. Follow the [manual approval step](references/github-operations.md#manual-approval) once for the whole plan, including replies when no push is needed. Skip approval when no GitHub writes remain. If approval is declined or unavailable, preserve local work, report the round as unpublished and end it.

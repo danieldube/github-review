@@ -69,7 +69,7 @@ The host needs access to the PR discussion, a checkout for implementing and test
 
 ## Local PR checkouts
 
-Both skills fetch and verify the current PR head in a separate local checkout, leaving your active branch and edits in place. Reviewers use it to inspect surrounding code and test suggestions where feasible. Authors use it to prepare and validate fixes against the PR head, including fork PRs. The skills remove temporary checkouts when safe and report where to recover any unpublished fixes.
+Both skills fetch and verify the current PR head, including for fork PRs, and check it out in your existing working tree by default so they can reuse your build setup. They use a detached HEAD and report the starting branch or commit and where they left the checkout. The checkout requires a clean working tree and refuses to overwrite ignored files. If an executable checkout hook would run in the main repository or a submodule being switched, the skills warn about possible changes to local files and ask once before proceeding. If switching is blocked, you can resolve the blocker or authorize a separate checkout. The skills report where to recover unpublished fixes.
 
 ## Develop and validate
 

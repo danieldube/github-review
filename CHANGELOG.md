@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.2.4
+
+- Use the developer's existing working tree for verified PR checkouts by default in both skills. Reuse local build state, guard against overwriting local files and require user authorization for a separate checkout.
+- Safely update initialized submodules whose recorded commits change during PR checkout or refresh.
+- Ask before running checkout hooks in the main repository or submodules during a PR checkout or refresh.
+
 ## 0.2.3
 
 - Fetch and verify the current PR head in an isolated local checkout in both skills. Preserve existing work and retain unpublished fixes for recovery.
