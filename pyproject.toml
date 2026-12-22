@@ -1,0 +1,60 @@
+[build-system]
+requires = ["hatchling==1.29.0"]
+build-backend = "hatchling.build"
+
+[project]
+name = "professional-pr-review"
+version = "0.1.0"
+description = "Deployment tooling for the portable review-pr Agent Skill"
+readme = "README.md"
+requires-python = ">=3.12"
+license = "MIT"
+license-files = ["LICENSE"]
+dependencies = []
+
+[project.scripts]
+pr-review = "professional_pr_review.cli:main"
+
+[dependency-groups]
+dev = [
+  "build==1.3.0",
+  "mypy==1.19.1",
+  "pre-commit==4.6.2",
+  "pytest==9.0.2",
+  "pytest-cov==7.0.0",
+  "ruff==0.16.5",
+  "twine==6.2.0",
+]
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/professional_pr_review"]
+
+[tool.hatch.build.targets.wheel.force-include]
+"skills/review-pr" = "professional_pr_review/skills/review-pr"
+
+[tool.hatch.build.targets.sdist]
+include = [
+  "/.github",
+  "/.pre-commit-config.yaml",
+  "/CHANGELOG.md",
+  "/LICENSE",
+  "/README.md",
+  "/pyproject.toml",
+  "/skills",
+  "/specification",
+  "/src",
+  "/tests",
+]
+
+[tool.pytest.ini_options]
+addopts = "--strict-config --strict-markers -ra"
+testpaths = ["tests"]
+pythonpath = ["src"]
+
+[tool.ruff.lint]
+select = ["E4", "E7", "E9", "F", "I", "UP", "B", "SIM", "RUF"]
+
+[tool.mypy]
+python_version = "3.12"
+strict = true
+files = ["src"]

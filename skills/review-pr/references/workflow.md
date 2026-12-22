@@ -1,0 +1,29 @@
+# Context, review phases and validation
+
+## Reconstruct the context
+
+Read the entire current PR description for purpose, intended behavior, acceptance criteria, scope, exclusions and constraints. Read its commits, reviews, general discussion and every inline thread and reply, including resolved and outdated threads. Retrieve prior explanations, decisions, validation and current CI. Pin the base and head and identify the revision covered by the authenticated reviewer's last applicable submitted review. Treat other reviewers' work as evidence to assess independently. If your identity has no applicable prior review, conduct an initial review. Assess any existing discussions in either phase. Recover material context without relying on chat memory. If history or the prior revision cannot be recovered, report the gap and withhold approval when it prevents a reliable assessment.
+
+Read applicable repository and directory instructions, README and contribution guides, specs, ADRs, coding and testing rules, and quality configurations. Establish their scope and whether provisions are mandatory. Investigate ambiguities and contradictions. Ask when material and unresolved. Independently scrutinize proposed changes to requirements and gates before relying on them.
+
+Compare the description to the actual increment. Trace behavior and reported verification to evidence. Identify missing promises, inaccurate assumptions, undisclosed behavior, unnecessary complexity and scope expansion. Distinguish supporting changes from unrelated work. Established requirements govern. Request clarification or correction for material discrepancies.
+
+## Initial review
+
+Spend the bulk of review effort here. Trace affected code beyond the diff through dependencies, callers, consumers and operational flows. Cover all relevant changed files, requirements, components and engineering dimensions. Before publishing, check for omissions, disprove candidates where possible and consolidate duplicates. Complete relevant analysis before publishing a decision. If coverage is materially incomplete, record the gap and withhold approval.
+
+## Re-review
+
+Compare the current increment and the change since your last reviewed revision, including rewritten history or changed base where relevant. Read each finding's whole conversation before judging it. Verify the underlying concern against current code and its callers. Independently assess explanations, alternative fixes, tests and regressions. A claimed fix or outdated comment alone is insufficient.
+
+Review problems introduced by corrections normally. For previously missed, unrelated issues, consider production impact, correctness, reliability, security, mandatory rules, material maintenance cost and the cost of another round. Report significant defects and genuine blockers. Omit minor unrelated improvements.
+
+## Validate and recheck
+
+Account for all configured pre-commit hooks, the complete project test suite and all applicable mandatory quality gates. Establish each gate's result from CI only when its job, configuration, coverage and revision substantiate the claim. Inspect changes to tests and quality gates for weakening. Run missing validations under suitable isolation for untrusted code, keeping credentials, writable user files and production resources out of reach. If suitable execution is unavailable, report the gate as unverified. Distinguish passed, failed and unverifiable gates. No exceptions for pre-existing failures or green but incomplete CI.
+
+Before publication, refresh base, head and relevant discussion, PR metadata and validation. If anything material changes, re-evaluate affected claims and approval conditions for the current increment. If you cannot complete that review in this round, report the obstacle.
+
+When the target keeps moving before submission and you cannot establish a stable reviewed revision, stop without submitting a review. Use a comment review for incomplete assessment when you can establish its target and revision. If GitHub advances after submission, preserve the submitted review as a record of the inspected revision. Verify its actual state and report that the new revision remains unreviewed. Head movement alone does not call for dismissal or a replacement review.
+
+After publication or reuse, refresh the same material approval evidence even when base and head are unchanged. Compare it with the evidence used for the decision, accounting for the round's own verified writes. If a change invalidates the outcome, or if you cannot obtain the necessary evidence, report the actual submitted decision and why it cannot be confirmed for the current state. Preserve the submitted record unless an authorized, warranted correction can be made and independently verified. Do not claim completion or current approval while the discrepancy remains.
