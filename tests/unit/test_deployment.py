@@ -212,3 +212,42 @@ def test_preserves_destination_created_during_staging(
     assert target.is_dir()
     assert not list(target.iterdir())
     assert not (installation.skills / "review-pr").exists()
+
+
+@pytest.mark.parametrize("existing", [False, True])
+def test_preserves_destination_created_after_first_publish(
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+    bundles: dict[str, Bundle],
+    newer: dict[str, Bundle],
+    existing: bool,
+) -> None:
+    installation = Installation(tmp_path)
+    review = installation.skills / "review-pr"
+    conflict = installation.skills / "address-review"
+    if existing:
+        installation.mutate("install", bundles)
+        conflict.rename(tmp_path / "previous-address-review")
+    before = _snapshot(review)
+    rename = Path.rename
+
+    def publish_then_create_conflict(path: Path, target: Path) -> Path:
+        result = rename(path, target)
+        if path == installation.pending / "new" / "review-pr":
+            assert target == review
+            conflict.mkdir()
+            (conflict / "SKILL.md").write_text("manual", encoding="utf-8")
+        return result
+
+    with monkeypatch.context() as context:
+        context.setattr(Path, "rename", publish_then_create_conflict)
+        with pytest.raises(ReviewSkillError, match="Conflicting installation"):
+            installation.mutate("install", newer)
+
+    assert review.exists() == existing
+    assert _snapshot(review) == before
+    assert (conflict / "SKILL.md").read_text(encoding="utf-8") == "manual"
+    assert not installation.pending.exists()
+    conflict.rename(tmp_path / "manual-installation")
+    installation.mutate("install", newer)
+    assert installation.status(newer).count("(current)") == 2

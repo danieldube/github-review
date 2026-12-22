@@ -231,17 +231,25 @@ class Installation:
         for name, change in plan.items():
             target = self.skills / name
             backup = self.pending / "backup" / name
-            current = _record(_managed(target, name))
-            previous = _record(_managed(backup, name))
+            staged = self.pending / "new" / name
+            removed = self.pending / "removed" / name
             before, after = change["before"], change["after"]
-            if previous is None and current == before:
+            previous = _record(_managed(backup, name))
+            unpublished = _exists(staged)
+            # Atomic renames record progress even if rollback itself is interrupted.
+            # An untouched or restored destination can belong to another installer.
+            if previous is None and (
+                before is not None or unpublished or _exists(removed)
+            ):
                 continue
-            if previous != before or current not in (None, after):
+            current = _record(_managed(target, name))
+            expected = None if unpublished else after
+            if previous != before or current not in (None, expected):
                 raise ReviewSkillError(
                     f"Cannot safely recover installation at {target}"
                 )
             if current is not None:
-                target.rename(self.pending / "removed" / name)
+                target.rename(removed)
             if previous is not None:
                 backup.rename(target)
         self._discard(self.pending)
