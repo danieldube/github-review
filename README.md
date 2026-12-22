@@ -59,13 +59,13 @@ The installer verifies both destinations before making changes and stops if eith
 
 The same invocation works for initial and later reviews. It accepts PR and review URLs or identifiers with enough repository context. For reused or ambiguous IDs, supply the URL. Invoke it again once corrections are ready.
 
-The host needs an existing GitHub identity and authorized tools for complete PR history, code and check results, formal reviews, inline comments and suggestions, reactions, replies, and thread state changes. GitHub eligibility, branch protection and the host's approval prompts apply. Connector capabilities differ. When required operations are unavailable, the skill asks for guidance. GitHub's built-in Copilot Code Review service does not provide the agent execution interface described here. The skill's decisions depend on the host's evidence and judgment.
+The host needs an existing GitHub identity and authorized tools for complete PR history, code and check results, formal reviews, inline comments and suggestions, reactions, replies, and thread state changes. Before publishing, the skill shows one preview of the review and any other planned GitHub writes, then waits for your approval. GitHub eligibility, branch protection and the host's approval prompts also apply. Connector capabilities differ. When required operations are unavailable, the skill asks for guidance. GitHub's built-in Copilot Code Review service does not provide the agent execution interface described here. The skill's decisions depend on the host's evidence and judgment.
 
 ## Address a review
 
 In Codex, invoke `$address-review https://github.com/OWNER/REPO/pull/42`. In Copilot CLI, use `/address-review` with the same URL. In a compatible IDE, choose the skill or name it in your prompt. A review or comment permalink narrows the scope. A PR URL covers outstanding review feedback.
 
-The host needs access to the PR discussion, a checkout for implementing and testing corrections, and permission to push to the PR head and post replies. By default, invoking the skill authorizes those scoped operations. The skill evaluates each finding, commits and pushes validated fixes, then verifies the PR head and its replies. It can reply with 👍 when the PR contains the verified proposed fix. If publication is blocked or you request local-only work, the skill reports what remains before the PR is ready for another review round.
+The host needs access to the PR discussion, a checkout for implementing and testing corrections, and permission to push to the PR head and post replies. The skill evaluates each finding and prepares validated fixes locally. It shows one preview of the planned push and replies, including runs with replies only, and waits for your approval. It then verifies the PR head and replies. Runs with no GitHub writes skip the approval prompt. It can reply with 👍 when the PR contains the verified proposed fix. If publication is blocked or you request local-only work, the skill reports what remains before the PR is ready for another review round.
 
 ## Develop and validate
 

@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.2.2
+
+- Require one manual approval of the planned GitHub writes in both skills before publication.
+
 ## 0.2.1
 
 - Require `address-review` to publish validated fixes and verify the PR head and replies before reporting readiness for another review round.
