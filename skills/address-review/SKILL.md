@@ -3,7 +3,7 @@ name: address-review
 description: Address feedback on an existing GitHub pull request. Use when asked to assess review findings, make and publish justified fixes with regression tests, and reply to reviewers on a PR or review identified by URL or ID.
 license: MIT
 metadata:
-  version: "0.2.0"
+  version: "0.2.1"
 ---
 
 # Address a GitHub pull request review
