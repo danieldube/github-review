@@ -3,6 +3,7 @@
 ## 0.2.4
 
 - Use the developer's existing working tree for verified PR checkouts by default in both skills. Reuse local build state, guard against overwriting local files and require user authorization for a separate checkout.
+- Safely update initialized submodules whose recorded commits change during PR checkout or refresh.
 
 ## 0.2.3
 

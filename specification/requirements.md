@@ -28,6 +28,8 @@ Before switching or refreshing, check for staged, unstaged and untracked changes
 
 Use local code to inspect surrounding behavior and verify hypotheses. Reuse the existing build environment subject to safe execution. Test concrete review suggestions in a disposable copy where feasible. Leave the existing working tree at the reviewed revision or resulting author-side fix and report its path, starting branch or SHA and final HEAD after switching. Remove round-owned temporary resources on all exits when safe. Keep unpublished author-side fixes recoverable and report any retained resources.
 
+On initial checkout and refresh, compare the current and target submodule commits before switching. Update only initialized submodules whose recorded commits change, including initialized nested submodules. Verify the starting commits, local state and target availability before switching. Use detached updates that preserve branch refs and refuse to overwrite local files, including ignored files. Verify the resulting commits and clean status before using the checkout. Report any incomplete switch and withhold validation that depends on it.
+
 ## R3. Engineering assessment
 
 Production readiness requires correct, complete and maintainable behavior, robustness, appropriate tests and docs, conformance, successful mandatory validation and acceptable regression, security and debt risks. Assess the whole increment, following affected callers, consumers and dependencies as needed. Apply dimensions proportionally.
