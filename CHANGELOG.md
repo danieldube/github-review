@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.2.3
+
+- Fetch and verify the current PR head in an isolated local checkout in both skills. Preserve existing work and retain unpublished fixes for recovery.
+
 ## 0.2.2
 
 - Require one manual approval of the planned GitHub writes in both skills before publication.

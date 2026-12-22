@@ -8,6 +8,16 @@ Read applicable repository and directory instructions, README and contribution g
 
 Compare the description to the actual increment. Trace behavior and reported verification to evidence. Identify missing promises, inaccurate assumptions, undisclosed behavior, unnecessary complexity and scope expansion. Distinguish supporting changes from unrelated work. Established requirements govern. Request clarification or correction for material discrepancies.
 
+## Check out and inspect the current PR
+
+Use the base and head SHAs from fresh PR metadata. Fetch the head from the verified head repository and ref or from the base repository's GitHub PR head ref (`refs/pull/<number>/head`). Verify that the fetched commit matches the recorded head SHA, then check out that exact commit, for example as a detached HEAD. Fetch the recorded base and any prior reviewed revision needed for comparisons. A cached branch or GitHub's synthetic merge ref does not establish the PR head. If the head moves, refresh metadata, update the isolated checkout and reassess affected evidence.
+
+Prefer a temporary worktree or clone owned by this round, including when the user's checkout is clean. Leave the user's branch, index, stashes, and tracked, untracked and ignored files untouched. If isolation is unavailable, explain the blocker and propose a safe alternative before changing the user's checkout. Continue independent read-only assessment where possible, disclose an unavailable or unverifiable checkout and withhold approval.
+
+Use the checkout to trace callers and dependencies, check hypotheses and validate concrete suggestions with focused tests or reproductions when feasible. Apply experimental suggestions only in a disposable copy under suitable isolation. Keep the reviewed checkout at the verified head and disclose any suggestion you could not verify. A separate checkout protects local edits. Executing untrusted code still requires the safety conditions below.
+
+On every exit, including a blocker or declined publication, remove only temporary checkouts, experiment files and refs created by this round. If cleanup is unsafe or fails, report what remains and where.
+
 ## Initial review
 
 Spend the bulk of review effort here. Trace affected code beyond the diff through dependencies, callers, consumers and operational flows. Cover all relevant changed files, requirements, components and engineering dimensions. Before publishing, check for omissions, disprove candidates where possible and consolidate duplicates. Complete relevant analysis before publishing a decision. If coverage is materially incomplete, record the gap and withhold approval.
