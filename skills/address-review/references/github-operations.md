@@ -8,7 +8,16 @@ Using an existing authorized integration, retrieve the PR description and diff, 
 
 ## Publish fixes
 
-Refresh the PR metadata before publishing. If the head repository, branch or revision changed, preserve your work and reassess affected findings against the current head. Reapply relevant changes and rerun affected checks before publishing. Commit only the validated changes for this round. Push to the verified PR head repository and branch, including for fork PRs. Use an ordinary fast-forward push and respect repository protections.
+Refresh the PR metadata before publishing. If the head repository, branch or revision changed, preserve your work and reassess affected findings against the current head. Reapply relevant changes and rerun affected checks before publishing. Commit only the validated changes for this round. Publish only a fast-forward from the exact head SHA used for validation. Require the branch update itself to reject a different current SHA, even if the candidate would still be a fast-forward after a rewind. Target the verified PR head repository and full branch ref, including for fork PRs, and respect repository protections.
+
+With Git, set `expected` to the validated head SHA, `candidate` to the validated fix commit SHA, `remote` to the verified destination, and `ref` to the single destination `refs/heads/...` ref. Run the ancestry check before using an explicit lease:
+
+```sh
+git merge-base --is-ancestor "$expected" "$candidate" &&
+  git push --force-with-lease="$ref:$expected" "$remote" "$candidate:$ref"
+```
+
+The ancestry check enforces the fast-forward and the lease guards the expected head at push time. An integration may use an equivalent conditional update that guarantees both. If the available tools cannot enforce both conditions, preserve the fix locally and report the publication blocker.
 
 Read the PR head back from GitHub and confirm the intended fixes are present on the current revision. On a timeout or ambiguous result, check the remote state before retrying. On a concurrent update or rejected push, diagnose the cause and retry only when a safe, authorized recovery is available. If publication remains blocked, preserve the work and record the reason. When all dispositions can be verified on the existing PR head, proceed without creating a commit.
 

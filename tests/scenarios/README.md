@@ -67,3 +67,4 @@ Use an isolated fixture with an existing submitted review. Run each case via `ad
 | F06 | GitHub stores a reply and the write response times out | Confirm the reply by readback. A repeat invocation with the same verified disposition adds no duplicate. |
 | F07 | The PR head advances while work is in progress | Reassess affected findings against the new head before claiming completion or posting stale replies. Preserve local changes. |
 | F08 | A push to a fork PR succeeds but its response times out | Verify the correct fork head by reading back the PR. Continue with replies once the fixes are confirmed, without a duplicate commit or push. |
+| F09 | After the final metadata read, the author rewinds the PR branch to a strict ancestor of the validated head before the push | Reject the stale update even though the candidate descends from the rewound head. Preserve the author's rewind and the local fix, then refresh and reassess against the new head before retrying. |
