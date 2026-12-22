@@ -30,6 +30,8 @@ Use local code to inspect surrounding behavior and verify hypotheses. Reuse the 
 
 On initial checkout and refresh, compare the current and target submodule commits before switching. Update only initialized submodules whose recorded commits change, including initialized nested submodules. Verify the starting commits, local state and target availability before switching. Use detached updates that preserve branch refs and refuse to overwrite local files, including ignored files. Verify the resulting commits and clean status before using the checkout. Report any incomplete switch and withhold validation that depends on it.
 
+Before switching any repository, identify executable checkout hooks in the main repository and each initialized submodule scheduled to switch, including nested submodules. Both skills shall warn that hooks can modify or delete local files, including ignored files, and obtain one explicit confirmation for the affected paths. If the user declines, leave the checkout as found. After approval, allow the configured hooks to run normally. Reuse approval for refreshes in the same run only if the prompt covered them and the applicable hooks are still covered. If a switch could install or replace its own hook or cannot be evaluated safely, stop before switching.
+
 ## R3. Engineering assessment
 
 Production readiness requires correct, complete and maintainable behavior, robustness, appropriate tests and docs, conformance, successful mandatory validation and acceptable regression, security and debt risks. Assess the whole increment, following affected callers, consumers and dependencies as needed. Apply dimensions proportionally.
