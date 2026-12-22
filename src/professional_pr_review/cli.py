@@ -6,7 +6,7 @@ import subprocess
 import sys
 from pathlib import Path
 
-from .bundle import NAME, ReviewSkillError, load_bundle
+from .bundle import SKILL_REFERENCES, ReviewSkillError, load_bundle
 from .deployment import Installation
 
 
@@ -31,12 +31,11 @@ def _repository(directory: Path) -> Path:
 
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(
-        prog="pr-review", description="Manage the portable review-pr Agent Skill."
+        prog="pr-review", description="Manage the portable GitHub PR Agent Skills."
     )
     commands = parser.add_subparsers(dest="action", required=True)
     for action, description in {
-        "install": "Install the bundled skill",
-        "update": "Replace a managed installation with the bundled version",
+        "install": "Install both bundled skills or refresh a managed installation",
         "uninstall": "Remove an intact managed installation",
         "status": "Show installed and available versions",
     }.items():
@@ -52,7 +51,7 @@ def main(argv: list[str] | None = None) -> int:
             type=Path,
             help="Path inside the Git working tree (requires --scope repo)",
         )
-    commands.add_parser("validate", help="Validate the bundled skill")
+    commands.add_parser("validate", help="Validate the bundled skills")
     options = parser.parse_args(argv)
     if (
         options.action != "validate"
@@ -62,12 +61,17 @@ def main(argv: list[str] | None = None) -> int:
         parser.error("--repo requires --scope repo")
 
     try:
-        available = None if options.action == "uninstall" else load_bundle()
+        available = (
+            {name: load_bundle(name) for name in SKILL_REFERENCES}
+            if options.action != "uninstall"
+            else None
+        )
         if options.action == "validate":
             assert available is not None
-            print(
-                f"Validated {NAME} {available.version} ({len(available.files)} files)"
-            )
+            for bundle in available.values():
+                print(
+                    f"Validated {bundle.name} {bundle.version} ({len(bundle.files)} files)"
+                )
             return 0
         base = (
             Path.home().resolve()

@@ -1,0 +1,17 @@
+# GitHub context and replies
+
+## Identify the work
+
+Resolve a PR URL or number, review URL or ID, or comment permalink to one repository and PR. Prefer an explicit review or comment selection. A PR-only request covers outstanding review feedback on that PR. Confirm material ambiguity before editing or replying. Verify the authenticated identity, the base and head revisions, and the actual head repository and ref, including fork PRs. If the current checkout holds unrelated work, use an isolated checkout when available. Preserve existing edits and avoid destructive branch operations.
+
+Using an existing authorized integration, retrieve the PR description and diff, commit history, submitted reviews with their bodies, and inline threads with replies, including outdated and resolved threads for context. Read relevant timeline comments and follow pagination at every level. For a selected review, collect its inline comments and actionable summary findings, with surrounding discussion for context. For a PR-only request, use the history to identify outstanding findings and existing verified dispositions. Account for each selected review comment that calls for a response, including questions and follow-ups. Acknowledge purely informational comments when the user asks for an answer to every comment.
+
+## Publish replies
+
+Use the original inline thread for inline feedback. Address relevant follow-ups by quoting a short phrase or identifying the author if the API can only reply to the thread root. An authorized host integration can reply directly, or an authenticated GitHub CLI can use the [review comment replies endpoint](https://docs.github.com/en/rest/pulls/comments#create-a-reply-for-a-review-comment) with the top-level review comment ID. For findings in the review body, use a timeline response linking to the review and identify the covered items. Use a direct reply where supported.
+
+When the verified PR contains the proposed fix, a literal 👍 comment is enough. An emoji reaction alone leaves no reply. For an alternative fix, name the change and why it addresses the concern. For an existing fix or a declined finding, cite evidence. For an open question or blocker, explain what remains. If the fix is verified only locally, say so in the reply and mention any relevant validation limitation. Use concise, respectful wording.
+
+Before posting, refresh the head and the relevant discussion for concurrent changes. If either changed materially, reassess affected findings. Reuse an existing reply only when its identity, content and supporting evidence still match the disposition. If authorized replies are possible while a fix is blocked, reply honestly about the blocker. If reply access is unavailable, complete safe local work and report which replies remain pending. A request to reply authorizes the scoped replies subject to host permissions. Commits, pushes and thread state changes require their own authorization.
+
+After a write, use a fresh GitHub read to confirm the reply's body, identity and placement. If a write times out, reconcile using fresh reads before retrying. Retry only when absence is established and the write remains safe. When the result is uncertain, report it as unverified. If the PR head moved, report the revision or local state on which the fix was verified and reassess before making further claims.

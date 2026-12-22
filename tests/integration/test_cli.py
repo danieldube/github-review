@@ -1,3 +1,4 @@
+import json
 import os
 import subprocess
 import sys
@@ -5,8 +6,48 @@ from pathlib import Path
 
 import pytest
 
-from professional_pr_review.bundle import load_bundle
+from professional_pr_review.bundle import load_bundle, validate_files
 from professional_pr_review.cli import main
+
+
+@pytest.mark.parametrize("interrupted", [False, True])
+def test_managed_review_installation_upgrades_to_both_skills(
+    tmp_path: Path, interrupted: bool
+) -> None:
+    subprocess.run(["git", "init", "-q", str(tmp_path)], check=True)
+    scope = ["--scope", "repo", "--repo", str(tmp_path)]
+    skills = tmp_path / ".agents" / "skills"
+    original = skills / "review-pr"
+    bundle = load_bundle()
+    legacy_files = bundle.files.copy()
+    legacy_files["SKILL.md"] = legacy_files["SKILL.md"].replace(
+        f'version: "{bundle.version}"'.encode(), b'version: "0.1.0"'
+    )
+    legacy = validate_files(legacy_files)
+    for name, content in legacy.files.items():
+        path = original / name
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_bytes(content)
+    (original / ".review-pr-install.json").write_text(
+        json.dumps(
+            {
+                "schema": 1,
+                "name": legacy.name,
+                "version": legacy.version,
+                "files": legacy.checksums,
+            }
+        ),
+        encoding="utf-8",
+    )
+
+    if interrupted:
+        original.rename(skills.parent / ".review-pr.previous")
+    assert main(["install", *scope]) == 0
+    assert (skills / "address-review" / "SKILL.md").is_file()
+    assert (original / "SKILL.md").read_bytes() == bundle.files["SKILL.md"]
+    assert main(["uninstall", *scope]) == 0
+    assert not original.exists()
+    assert not (skills / "address-review").exists()
 
 
 def test_personal_install_uses_isolated_home(
@@ -43,7 +84,7 @@ def test_repo_scope_discovers_root(
     target = tmp_path / ".agents" / "skills" / "review-pr" / "SKILL.md"
     assert target.is_file()
     assert not (subdir / ".agents").exists()
-    assert main(["update", "--scope", "repo", "--repo", str(tmp_path)]) == 0
+    assert main(["install", "--scope", "repo", "--repo", str(tmp_path)]) == 0
     assert main(["uninstall", "--scope", "repo"]) == 0
     assert not target.exists()
 

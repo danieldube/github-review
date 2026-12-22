@@ -1,6 +1,11 @@
 # Professional GitHub PR Review
 
-`review-pr` is an instruction-only [Agent Skill](https://agentskills.io/specification) that conducts one independent GitHub review round per invocation. It assesses production readiness, publishes its decision and verifies the result in GitHub. On a subsequent invocation it reconstructs the history from GitHub and verifies corrections. Codex and Copilot use the same [skill directory](skills/review-pr/). Python is needed only for the optional deployment CLI.
+This project provides two instruction-only [Agent Skills](https://agentskills.io/specification) for Codex and GitHub Copilot.
+
+- [`review-pr`](skills/review-pr/) conducts one independent review round, publishes and verifies its decision on GitHub, and verifies corrections when invoked again.
+- [`address-review`](skills/address-review/) evaluates existing feedback from the author's side, fixes justified findings with regression tests where applicable, and replies to reviewers on GitHub.
+
+Python is needed only for the optional deployment CLI.
 
 ## Install
 
@@ -29,32 +34,20 @@ pr-review install
 pr-review status
 ```
 
-Personal scope deploys to `~/.agents/skills/review-pr/`. For a project-only installation, run the following from the target Git working tree. Add `--repo /path/to/checkout` to select a different working tree.
+The CLI installs, validates, updates and removes both skills together. Personal scope deploys them under `~/.agents/skills/`. For a project-only installation, run the following from the target Git working tree. Add `--repo /path/to/checkout` to select a different working tree.
 
 ```sh
 pr-review install --scope repo
 pr-review status --scope repo
 ```
 
-Choose one scope for a given project to keep a single discoverable copy. `status` reports the scoped path and installed and available version. The CLI guards the selected destination and preserves installations in other locations.
+Choose one scope for a given project to keep a single discoverable copy of each skill. `status` reports both skills at that scope.
 
 ### Update or remove
 
-Install the intended CLI release first, then run `pr-review update` to apply its bundled skill. The command can also restore an older version when run with that release's CLI. `pr-review uninstall` removes the intact managed deployment. Use `--scope repo` for either command if you installed at repository scope.
+Install the intended CLI release first, then run `pr-review install` again to apply its bundled versions. This also adds `address-review` to an intact, managed `review-pr` installation from an earlier release. `pr-review uninstall` removes the managed deployment. Use `--scope repo` for either command if you installed at repository scope.
 
-The installer compares tracked file contents before adding, replacing or removing a skill. It refuses to modify a destination it cannot verify, including native installs and packages with local edits. Keep a copy of local changes and manage the conflicting installation using its original method. Successful uninstall retains parent directories and a small deployment lock in `.agents/`. If an update process is interrupted between renames, the next modifying command checks and recovers the previous complete directory. An abrupt process exit can leave a hidden staging or cleanup directory under `.agents/`. These directories are outside skill discovery.
-
-### Use GitHub CLI instead
-
-With a GitHub CLI release that includes `gh skill`, install once at the shared project scope. Replace `OWNER/REPO` with the published skill repository when available. Run from the target project.
-
-```sh
-gh skill install OWNER/REPO review-pr --agent codex --scope project
-gh skill update review-pr --dry-run
-gh skill update review-pr
-```
-
-Use `review-pr@v0.1.0` on install to select that exact tag. From a different project, a local checkout is also installable with `gh skill install /path/to/checkout review-pr --from-local --agent codex --scope project`. Local installation was verified with GitHub CLI 2.108.0. That version skipped updates for this local-source copy. Use the remote repository form for native update tracking. Native updates from a published repository remain unverified here. For personal placement, GitHub CLI accepts `--dir "$HOME/.agents/skills"`, and the same option can direct its update scan there. [GitHub CLI install manual](https://cli.github.com/manual/gh_skill_install) · [GitHub CLI update manual](https://cli.github.com/manual/gh_skill_update)
+The installer verifies both destinations before making changes and stops if either contains an unmanaged installation or local edits. It rolls back a failed deployment. After an interruption, the next modifying command recovers the prior deployment before proceeding. The two skills keep separate discovery paths, so a host scanning during a deployment can briefly observe an incomplete set. Successful uninstall retains parent directories and a deployment lock in `.agents/`. An abrupt exit can also leave a hidden staging or cleanup directory under `.agents/` outside skill discovery.
 
 ## Invoke a review
 
@@ -67,6 +60,12 @@ Use `review-pr@v0.1.0` on install to select that exact tag. From a different pro
 The same invocation works for initial and later reviews. It accepts PR and review URLs or identifiers with enough repository context. For reused or ambiguous IDs, supply the URL. Invoke it again once corrections are ready.
 
 The host needs an existing GitHub identity and authorized tools for complete PR history, code and check results, formal reviews, inline comments and suggestions, reactions, replies, and thread state changes. GitHub eligibility, branch protection and the host's approval prompts apply. Connector capabilities differ. When required operations are unavailable, the skill asks for guidance. GitHub's built-in Copilot Code Review service does not provide the agent execution interface described here. The skill's decisions depend on the host's evidence and judgment.
+
+## Address a review
+
+In Codex, invoke `$address-review https://github.com/OWNER/REPO/pull/42`. In Copilot CLI, use `/address-review` with the same URL. In a compatible IDE, choose the skill or name it in your prompt. A review or comment permalink narrows the scope. A PR URL covers outstanding review feedback.
+
+The host needs access to the PR discussion, a checkout for implementing and testing corrections, and permission to post replies. The skill independently evaluates each finding and may use a different fix if it better satisfies the requirement. It can reply with 👍 when it verifies that the PR contains the reviewer's proposed fix. Explanations cover alternative fixes, disagreements and any work still local or blocked. Include commit or push authorization in the request if you want the agent to publish the code changes.
 
 ## Develop and validate
 
@@ -89,4 +88,4 @@ Use the [behavioral acceptance scenarios](tests/scenarios/README.md) to evaluate
 
 ## Maintain and release
 
-Update the [functional specification](specification/requirements.md), the canonical skill and the applicable acceptance scenarios together. Update the version in `pyproject.toml` and `skills/review-pr/SKILL.md`, record changes in [CHANGELOG.md](CHANGELOG.md), and run the complete validation suite from a clean checkout. Build the source distribution and wheel and verify the wheel from the source distribution. Once authorized to publish, tag the exact validated revision as `vX.Y.Z` and use its artifacts for the release. The repository's canonical `skills/review-pr` directory is directly discoverable by compatible native installers.
+Update the [functional specification](specification/requirements.md), the canonical skills and the applicable acceptance scenarios together. Update the version in `pyproject.toml` and both `SKILL.md` files, record changes in [CHANGELOG.md](CHANGELOG.md), and run the complete validation suite from a clean checkout. Build the source distribution and wheel and verify the wheel from the source distribution. Once authorized to publish, tag the exact validated revision as `vX.Y.Z` and use its artifacts for the release. Both canonical directories under `skills/` are directly discoverable by compatible native installers.

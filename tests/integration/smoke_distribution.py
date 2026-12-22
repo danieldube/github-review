@@ -11,20 +11,20 @@ from zipfile import ZipFile
 
 def main(wheel: Path) -> None:
     wheel = wheel.resolve(strict=True)
-    canonical = Path(__file__).resolve().parents[2] / "skills" / "review-pr"
+    canonical = Path(__file__).resolve().parents[2] / "skills"
+    prefix = "professional_pr_review/skills/"
+    expected = {
+        path.relative_to(canonical).as_posix(): path.read_bytes()
+        for path in canonical.rglob("*")
+        if path.is_file()
+    }
     with ZipFile(wheel) as artifact:
-        prefix = "professional_pr_review/skills/review-pr/"
-        expected = {
-            prefix + path.relative_to(canonical).as_posix(): path.read_bytes()
-            for path in canonical.rglob("*")
-            if path.is_file()
-        }
         actual = {
-            name: artifact.read(name)
+            name.removeprefix(prefix): artifact.read(name)
             for name in artifact.namelist()
             if name.startswith(prefix)
         }
-        assert actual == expected, "The wheel skill differs from the canonical tree"
+    assert actual == expected, "The wheel skills differ from the canonical tree"
 
     with TemporaryDirectory(prefix="pr-review-wheel-") as directory:
         root = Path(directory)
@@ -44,16 +44,17 @@ def main(wheel: Path) -> None:
             check=True,
         )
         subprocess.run([cli, "validate"], cwd=root, env=isolated_env, check=True)
-        for action in ("install", "status", "update", "uninstall"):
+        skills = root / ".agents" / "skills"
+        for action in ("install", "status", "install", "uninstall"):
             subprocess.run(
                 [cli, action, "--scope", "repo"], cwd=root, env=isolated_env, check=True
             )
-            target = root / ".agents" / "skills" / "review-pr"
-            if action != "uninstall":
-                for filename, data in expected.items():
-                    assert (target / filename.removeprefix(prefix)).read_bytes() == data
+            if action == "uninstall":
+                assert not (skills / "review-pr").exists()
+                assert not (skills / "address-review").exists()
             else:
-                assert not target.exists()
+                for filename, data in expected.items():
+                    assert (skills / filename).read_bytes() == data
 
 
 if __name__ == "__main__":

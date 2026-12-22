@@ -5,12 +5,13 @@ import pytest
 from professional_pr_review.bundle import ReviewSkillError, load_bundle, validate_files
 
 
-def test_bundle_matches_project_version() -> None:
+@pytest.mark.parametrize("skill", ["review-pr", "address-review"])
+def test_bundle_matches_project_version(skill: str) -> None:
     import tomllib
 
     project_file = Path(__file__).resolve().parents[2] / "pyproject.toml"
     project = tomllib.loads(project_file.read_text(encoding="utf-8"))
-    assert load_bundle().version == project["project"]["version"]
+    assert load_bundle(skill).version == project["project"]["version"]
 
 
 @pytest.mark.parametrize(
