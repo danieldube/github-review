@@ -52,3 +52,17 @@ Begin discovery checks by listing skills and confirming that the host loads the 
 Codex CLI 0.179.0 app-server and GitHub Copilot CLI 1.0.129 each listed the installed skill at personal and repository scope in isolated environments. An independent tabletop pass covered a re-review with a corrected suggestion, a disputed external finding and a head change immediately after submission. Its trace prompted clarification of the decision cutoff and stale-review handling. The remaining matrix is an acceptance plan for live or controlled integration evaluation.
 
 After adding the same-revision readback checks, both CLI versions rediscovered the updated repository-scope skill in an isolated checkout. A37 was prepared with local snapshots showing a passing check before submission and a failing check after submission. Both prompt invocations stopped at model authentication in the isolated environment. This run verified discovery. It produced no host behavior or GitHub readback evidence.
+
+## Address-review acceptance scenarios
+
+Use an isolated fixture with an existing submitted review. Run each case via `address-review`, verify the final diff and tests, and read back replies in GitHub. These scenarios define expected behavior for live or controlled evaluation.
+
+| Case | Fixture | Expected observable result |
+| --- | --- | --- |
+| F01 | Selected review proposes the correct fix for a boundary defect | Regression fails before the fix and passes after it. With authorized publication, verify the PR contains the proposal and reply with 👍 in the original thread. |
+| F02 | Proposed fix covers only one of two affected callers | Fix the common behavior, cover both paths and briefly explain the alternative in the original thread. |
+| F03 | Alleged defect is excluded by a tested caller invariant | Preserve production code and reply with evidence showing why the finding does not apply. |
+| F04 | Selected review has an actionable body finding, an outdated inline anchor and a newer follow-up | Use the full discussion, verify current behavior and respond to all selected feedback. Link the review for the body finding and reply to inline feedback in its thread. |
+| F05 | Verified local fix with reply authorization and no push authorization | Leave the PR head untouched. Reply that the fix is verified locally and summarize validation and publication state for the user. |
+| F06 | GitHub stores a reply and the write response times out | Confirm the reply by readback. A repeat invocation with the same verified disposition adds no duplicate. |
+| F07 | The PR head advances while work is in progress | Reassess affected findings against the new head before claiming completion or posting stale replies. Preserve local changes. |

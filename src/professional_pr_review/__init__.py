@@ -1,1 +1,1 @@
-"""Deployment tooling for the review-pr Agent Skill."""
+"""Deployment tooling for GitHub pull request Agent Skills."""

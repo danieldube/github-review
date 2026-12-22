@@ -2,9 +2,9 @@
 
 ## D1. Distribution and lifecycle
 
-One versioned, instruction-only skill named `review-pr` shall serve Codex and GitHub Copilot wherever those hosts support the standard Agent Skills format. The canonical directory shall include its entrypoint and all linked resources. The installed skill shall work independently of the distribution project. The host agent performs the review through existing capabilities. Native installation and updating shall be documented where supported. Release preparation shall track changes and shall require authorization for any external publication or remote modification.
+Two versioned, instruction-only skills named `review-pr` and `address-review` shall serve Codex and GitHub Copilot wherever those hosts support the standard Agent Skills format. Each canonical directory shall include its entrypoint and all linked resources. Each installed skill shall work independently of the distribution project and the other skill. The host agent performs its workflow through existing capabilities. Release preparation shall track changes and shall require authorization for any external publication or remote modification.
 
-The Python CLI shall validate the distributable package, install, update, inspect and uninstall in personal and repository scopes. A fresh installation deploys the complete package. Reapplying the same package leaves its contents intact. Updating replaces the managed version, and status distinguishes installed and available versions. Conflicts, including unmanaged installations and user-modified files, are preserved and reported. A failed operation shall never publish a partial skill. Interrupted changes shall be recoverable. Removal shall affect only the managed skill. Deployment requires minimal dependencies and no service or external infrastructure. Automated tests shall isolate destinations from real installations and credentials.
+The Python CLI shall validate, install, update, inspect and uninstall both skills together in personal and repository scopes. A fresh installation deploys both complete skills. Reapplying the same package leaves its contents intact. Running install against an intact managed installation applies the bundled version and supports migration from a single-skill installation. Status distinguishes installed and available versions and reports incomplete deployments. Conflicts, including unmanaged installations and user-modified files, are preserved and reported before applying changes. A failed operation shall roll back changes to both destinations. Interrupted changes shall be recoverable. Removal shall affect only the managed deployment. Deployment requires minimal dependencies and no service or external infrastructure. Automated tests shall isolate destinations from real installations and credentials.
 
 ## R1. Initialization and identity
 
@@ -76,3 +76,15 @@ Do not implement fixes or modify the reviewed code, tests, specs or docs. Do not
 ## V1. Acceptance evidence
 
 Automated deployment tests shall cover isolated scopes, conflicts, version changes, repetition, removal, failure recovery, preservation of unrelated files and package completeness. Validate format, name, metadata, references and package portability. Behavioral scenarios shall specify observable decisions and GitHub operations for both agent hosts. Record discovery, invocation and behavioral evaluation separately from static and filesystem checks. Live publication tests require an authorized test repository.
+
+## F1. Review response scope and evidence
+
+The author-side invocation shall resolve a PR, review or comment identifier to a single PR. It shall use a selected review or comment to scope the response, or identify outstanding review feedback for a PR-only request. It shall recover the relevant review and thread history, verify the current revision and preserve existing local work. For each in-scope finding, it shall assess the concern independently and explain any disposition that needs qualification.
+
+## F2. Corrections and verification
+
+For a justified defect with testable behavior, establish the pre-fix failure using a focused regression test where feasible, fix the root cause and verify the post-fix result. An alternative implementation shall satisfy the underlying requirement. For other fixes, use a relevant direct check and disclose unavailable verification. Validate the combined changes under applicable project rules and record the results. Commit or push only within the user's authorization.
+
+## F3. Replies and readback
+
+Reply in each original inline thread as applicable and address review-body findings in a response referencing the review. A thumbs-up reply suffices for a verified implementation of the proposed fix available on the PR. Explain alternatives, disagreements, unresolved questions and local-only work. Read back the published replies, avoid duplicates and report any discrepancies. Thread state changes require separate authorization.

@@ -10,8 +10,7 @@ from pathlib import Path
 from tempfile import TemporaryDirectory
 
 from .bundle import (
-    MANIFEST,
-    NAME,
+    SKILL_REFERENCES,
     Bundle,
     ReviewSkillError,
     is_link,
@@ -27,24 +26,10 @@ def _exists(path: Path) -> bool:
 def _manifest(bundle: Bundle) -> dict[str, object]:
     return {
         "schema": 1,
-        "name": NAME,
+        "name": bundle.name,
         "version": bundle.version,
         "files": bundle.checksums,
     }
-
-
-def _managed(directory: Path) -> Bundle:
-    try:
-        files = read_tree(directory)
-        recorded = json.loads(files.pop(MANIFEST))
-        bundle = validate_files(files)
-        if recorded != _manifest(bundle):
-            raise ReviewSkillError("Contents differ from the installation manifest")
-    except (KeyError, ValueError, ReviewSkillError) as error:
-        raise ReviewSkillError(
-            f"Conflicting installation at {directory}. It is unmanaged or modified."
-        ) from error
-    return bundle
 
 
 @contextmanager
@@ -76,111 +61,221 @@ class Installation:
     def __init__(self, base: Path) -> None:
         self.agents = base / ".agents"
         self.skills = self.agents / "skills"
-        self.target = self.skills / NAME
-        self.backup = self.agents / f".{NAME}.previous"
+        self.pending = self.agents / ".pr-review.pending"
 
     def _check_parents(self) -> None:
         for directory in (self.agents, self.skills):
             if _exists(directory) and (is_link(directory) or not directory.is_dir()):
                 raise ReviewSkillError(f"Expected a regular directory at {directory}")
 
-    def status(self, available: Bundle) -> str:
+    def _installed(self) -> dict[str, Bundle | None]:
+        return {name: _managed(self.skills / name, name) for name in SKILL_REFERENCES}
+
+    def status(self, available: dict[str, Bundle]) -> str:
         self._check_parents()
-        prefix = f"{self.target}\nAvailable {available.version}"
-        recovery = (
-            "\nInterrupted update pending recovery." if _exists(self.backup) else ""
-        )
-        if not _exists(self.target):
-            return f"{prefix}\nSkill absent at destination.{recovery}"
-        try:
-            installed = _managed(self.target)
-        except ReviewSkillError as error:
-            return f"{prefix}\n{error}{recovery}"
-        comparison = (
-            "current" if installed == available else "differs from available package"
-        )
-        return f"{prefix}\nInstalled {installed.version} ({comparison}).{recovery}"
+        lines = [str(self.skills)]
+        installed_count = 0
+        for name, bundle in available.items():
+            lines.append(f"{name}: Available {bundle.version}")
+            try:
+                installed = _managed(self.skills / name, name)
+            except ReviewSkillError as error:
+                lines.append(str(error))
+                continue
+            if installed is None:
+                lines.append("Skill absent at destination.")
+            else:
+                installed_count += 1
+                comparison = (
+                    "current"
+                    if installed == bundle
+                    else "differs from available package"
+                )
+                lines.append(f"Installed {installed.version} ({comparison}).")
+        if 0 < installed_count < len(available):
+            lines.append("Incomplete installation.")
+        if _exists(self.pending) or any(
+            _exists(self.agents / f".{name}.previous") for name in available
+        ):
+            lines.append("Interrupted deployment pending recovery.")
+        return "\n".join(lines)
 
     def _discard(self, directory: Path) -> None:
-        # Move out of the discovery path before deleting any skill files.
+        # Move out of the discovery and recovery paths before deleting files.
         with TemporaryDirectory(
-            prefix=f".{NAME}-cleanup-", dir=self.agents
+            prefix=".pr-review-cleanup-", dir=self.agents
         ) as temporary:
-            directory.rename(Path(temporary) / NAME)
+            directory.rename(Path(temporary) / directory.name)
 
-    def _recover(self) -> None:
-        if not _exists(self.backup):
-            return
-        _managed(self.backup)
-        if _exists(self.target):
-            _managed(self.target)
-            self._discard(self.backup)
-        else:
-            self.backup.rename(self.target)
+    def _recover_legacy(self) -> None:
+        for name in SKILL_REFERENCES:
+            previous = self.agents / f".{name}.previous"
+            if _managed(previous, name) is None:
+                continue
+            target = self.skills / name
+            if _managed(target, name) is None:
+                previous.rename(target)
+            else:
+                self._discard(previous)
 
-    def mutate(self, action: str, available: Bundle | None = None) -> str:
+    def mutate(self, action: str, available: dict[str, Bundle] | None = None) -> str:
+        if action != "uninstall" and (
+            available is None or available.keys() != SKILL_REFERENCES.keys()
+        ):
+            raise ValueError("Both bundled skills are required")
+        desired = {
+            name: available[name] if action != "uninstall" and available else None
+            for name in SKILL_REFERENCES
+        }
         self._check_parents()
         if action == "install":
             self.skills.mkdir(parents=True, exist_ok=True)
-        if not self.skills.is_dir():
-            return self._missing(action)
-        with _locked(self.agents / f".{NAME}.lock"):
-            self._recover()
-            installed = _managed(self.target) if _exists(self.target) else None
+        if not self.agents.is_dir():
+            return f"Both skills are already absent at {self.skills}"
+
+        # Use the original review-pr lock for compatibility with its installer.
+        with _locked(self.agents / ".review-pr.lock"):
+            if _exists(self.pending):
+                self._rollback()
+            self._recover_legacy()
+            installed = self._installed()
+            existing = any(bundle is not None for bundle in installed.values())
+            if action == "uninstall" and not existing:
+                return f"Both skills are already absent at {self.skills}"
+
+            if installed == desired:
+                return f"Both skills are already current at {self.skills}"
+            self._deploy(installed, desired)
+            verb = "Updated" if existing else "Installed"
             if action == "uninstall":
-                if installed is None:
-                    return self._missing(action)
-                self._discard(self.target)
-                return f"Uninstalled {NAME} {installed.version} from {self.target}"
-            if available is None:
-                raise ValueError("A bundle is required for installation or update")
-            if installed == available:
-                return f"{NAME} {available.version} is already current at {self.target}"
-            if action == "install" and installed:
-                raise ReviewSkillError(
-                    f"{NAME} {installed.version} is installed at {self.target}. Run update."
-                )
-            if action == "update" and installed is None:
-                return self._missing(action)
-            self._deploy(available, previous=installed)
-            verb = "Updated" if installed else "Installed"
-            return f"{verb} {NAME} {available.version} at {self.target}"
+                verb = "Uninstalled"
+            return f"{verb} both skills at {self.skills}"
 
-    def _missing(self, action: str) -> str:
-        if action == "update":
-            raise ReviewSkillError(f"No installation at {self.target}. Run install.")
-        return f"{NAME} is already absent at {self.target}"
-
-    def _deploy(self, bundle: Bundle, *, previous: Bundle | None) -> None:
-        with TemporaryDirectory(prefix=f".{NAME}-stage-", dir=self.agents) as temporary:
-            stage = Path(temporary) / NAME
+    def _deploy(
+        self, installed: dict[str, Bundle | None], desired: dict[str, Bundle | None]
+    ) -> None:
+        changes = [name for name in installed if installed[name] != desired[name]]
+        with TemporaryDirectory(
+            prefix=".pr-review-stage-", dir=self.agents
+        ) as temporary:
+            stage = Path(temporary) / "transaction"
             stage.mkdir()
-            for name, content in bundle.files.items():
-                target = stage / name
-                target.parent.mkdir(parents=True, exist_ok=True)
-                target.write_bytes(content)
-            (stage / MANIFEST).write_text(
-                json.dumps(_manifest(bundle), indent=2, sort_keys=True) + "\n",
-                encoding="utf-8",
-            )
-            if _managed(stage) != bundle:
-                raise ReviewSkillError("Staged skill differs from the intended bundle")
-            current = _managed(self.target) if _exists(self.target) else None
-            if current != previous or _exists(self.backup):
-                raise ReviewSkillError(
-                    f"Installation changed during staging at {self.target}"
-                )
-            if previous is not None:
-                self.target.rename(self.backup)
+            (stage / "backup").mkdir()
+            (stage / "removed").mkdir()
+            plan = {
+                name: {
+                    "before": _record(installed[name]),
+                    "after": _record(desired[name]),
+                }
+                for name in changes
+            }
+            for name in changes:
+                bundle = desired[name]
+                if bundle is not None:
+                    _stage_bundle(stage / "new" / name, bundle)
+            (stage / "plan.json").write_text(json.dumps(plan), encoding="utf-8")
+            if self._installed() != installed:
+                raise ReviewSkillError("Installation changed during staging")
+
+            stage.rename(self.pending)
             try:
-                if _exists(self.target):
+                for name in changes:
+                    target = self.skills / name
+                    if _managed(target, name) != installed[name]:
+                        raise ReviewSkillError(f"Installation changed at {target}")
+                    if installed[name] is not None:
+                        target.rename(self.pending / "backup" / name)
+                    if desired[name] is not None:
+                        if _exists(target):
+                            raise ReviewSkillError(
+                                f"Destination became occupied at {target}"
+                            )
+                        (self.pending / "new" / name).rename(target)
+                if self._installed() != desired:
                     raise ReviewSkillError(
-                        f"Destination became occupied at {self.target}"
+                        "Installed skills differ from the intended package"
                     )
-                stage.rename(self.target)
+                self.pending.rename(stage)
             except BaseException:
-                if previous is not None and not _exists(self.target):
-                    self.backup.rename(self.target)
+                if _exists(self.pending):
+                    self._rollback()
                 raise
+
+    def _rollback(self) -> None:
+        for directory in (
+            self.pending,
+            self.pending / "backup",
+            self.pending / "removed",
+        ):
+            if is_link(directory) or not directory.is_dir():
+                raise ReviewSkillError(f"Invalid interrupted deployment at {directory}")
+        plan_file = self.pending / "plan.json"
+        if is_link(plan_file) or not plan_file.is_file():
+            raise ReviewSkillError(f"Invalid recovery plan at {plan_file}")
+        plan = json.loads(plan_file.read_bytes())
+        if (
+            not isinstance(plan, dict)
+            or not plan
+            or plan.keys() - SKILL_REFERENCES.keys()
+            or any(
+                not isinstance(change, dict)
+                or change.keys() != {"before", "after"}
+                or any(
+                    state is not None and not isinstance(state, dict)
+                    for state in change.values()
+                )
+                for change in plan.values()
+            )
+        ):
+            raise ReviewSkillError(f"Invalid recovery plan at {plan_file}")
+        for name, change in plan.items():
+            target = self.skills / name
+            backup = self.pending / "backup" / name
+            current = _record(_managed(target, name))
+            previous = _record(_managed(backup, name))
+            before, after = change["before"], change["after"]
+            if previous is None and current == before:
+                continue
+            if previous != before or current not in (None, after):
+                raise ReviewSkillError(
+                    f"Cannot safely recover installation at {target}"
+                )
+            if current is not None:
+                target.rename(self.pending / "removed" / name)
             if previous is not None:
-                self._discard(self.backup)
+                backup.rename(target)
+        self._discard(self.pending)
+
+
+def _record(bundle: Bundle | None) -> dict[str, object] | None:
+    return _manifest(bundle) if bundle is not None else None
+
+
+def _managed(directory: Path, name: str) -> Bundle | None:
+    if not _exists(directory):
+        return None
+    try:
+        files = read_tree(directory)
+        recorded = json.loads(files.pop(f".{name}-install.json"))
+        bundle = validate_files(files, name)
+        if recorded != _manifest(bundle):
+            raise ReviewSkillError("Contents differ from the installation manifest")
+    except (KeyError, ValueError, ReviewSkillError) as error:
+        raise ReviewSkillError(
+            f"Conflicting installation at {directory}. It is unmanaged or modified."
+        ) from error
+    return bundle
+
+
+def _stage_bundle(stage: Path, bundle: Bundle) -> None:
+    stage.mkdir(parents=True)
+    for name, content in bundle.files.items():
+        target = stage / name
+        target.parent.mkdir(parents=True, exist_ok=True)
+        target.write_bytes(content)
+    (stage / f".{bundle.name}-install.json").write_text(
+        json.dumps(_manifest(bundle), indent=2, sort_keys=True) + "\n",
+        encoding="utf-8",
+    )
+    if _managed(stage, bundle.name) != bundle:
+        raise ReviewSkillError("Staged skill differs from the intended bundle")

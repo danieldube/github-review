@@ -1,4 +1,4 @@
-"""Load and validate this project's instruction-only Agent Skill format."""
+"""Load and validate this project's instruction-only Agent Skills."""
 
 import re
 from dataclasses import dataclass
@@ -9,12 +9,17 @@ from urllib.parse import unquote, urlsplit
 NAME = "review-pr"
 VERSION_PATTERN = r"(?:0|[1-9][0-9]*)\.(?:0|[1-9][0-9]*)\.(?:0|[1-9][0-9]*)"
 ENTRYPOINT = "SKILL.md"
-MANIFEST = ".review-pr-install.json"
-REFERENCES = {
-    "references/workflow.md",
-    "references/review-methodology.md",
-    "references/communication.md",
-    "references/github-operations.md",
+SKILL_REFERENCES = {
+    NAME: {
+        "references/workflow.md",
+        "references/review-methodology.md",
+        "references/communication.md",
+        "references/github-operations.md",
+    },
+    "address-review": {
+        "references/workflow.md",
+        "references/github-operations.md",
+    },
 }
 
 
@@ -52,14 +57,16 @@ def read_tree(root: Path) -> dict[str, bytes]:
 class Bundle:
     version: str
     files: dict[str, bytes]
+    name: str = NAME
 
     @property
     def checksums(self) -> dict[str, str]:
         return {name: sha256(data).hexdigest() for name, data in self.files.items()}
 
 
-def validate_files(files: dict[str, bytes]) -> Bundle:
-    expected = REFERENCES | {ENTRYPOINT}
+def validate_files(files: dict[str, bytes], skill: str = NAME) -> Bundle:
+    references = SKILL_REFERENCES[skill]
+    expected = references | {ENTRYPOINT}
     if files.keys() != expected:
         missing = ", ".join(sorted(expected - files.keys())) or "none"
         extra = ", ".join(sorted(files.keys() - expected)) or "none"
@@ -71,8 +78,8 @@ def validate_files(files: dict[str, bytes]) -> Bundle:
     lines = documents[ENTRYPOINT].splitlines()
     # This project deliberately uses a small, fixed subset of YAML.
     frontmatter = re.fullmatch(
-        r"name: review-pr\ndescription: ([^\n]+)\nlicense: MIT\nmetadata:\n"
-        r'  version: "(' + VERSION_PATTERN + r')"',
+        rf"name: {re.escape(skill)}\ndescription: ([^\n]+)\nlicense: MIT\nmetadata:\n"
+        rf'  version: "({VERSION_PATTERN})"',
         "\n".join(lines[1:6]),
     )
     if (
@@ -112,18 +119,18 @@ def validate_files(files: dict[str, bytes]) -> Bundle:
                 raise ReviewSkillError(f"Broken local reference {link} in {name}")
             if name == ENTRYPOINT:
                 entry_links.add(resolved)
-    if not entry_links >= REFERENCES:
+    if not entry_links >= references:
         raise ReviewSkillError(
             "SKILL.md must link directly to every required reference"
         )
-    return Bundle(frontmatter[2], files)
+    return Bundle(frontmatter[2], files, skill)
 
 
-def load_bundle() -> Bundle:
-    packaged = Path(__file__).parent / "skills" / NAME
+def load_bundle(skill: str = NAME) -> Bundle:
+    packaged = Path(__file__).parent / "skills"
     source = (
         packaged
         if packaged.exists()
-        else Path(__file__).resolve().parents[2] / "skills" / NAME
+        else Path(__file__).resolve().parents[2] / "skills"
     )
-    return validate_files(read_tree(source))
+    return validate_files(read_tree(source / skill), skill)
