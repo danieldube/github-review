@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.2.1
+
+- Require `address-review` to publish validated fixes and verify the PR head and replies before reporting readiness for another review round.
+
 ## 0.2.0
 
 - Add the `address-review` Agent Skill for evaluating review feedback, fixing justified findings and replying on GitHub.
