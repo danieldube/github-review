@@ -22,9 +22,11 @@ Independently compare the description and its validation claims with the increme
 
 ## C1. Local PR checkout
 
-Both skills shall fetch and verify the exact current PR head in an isolated local checkout, including for fork PRs. Obtain the relevant base and prior revisions for comparison. Preserve the user's checkout, branch, index, stashes and files. If a safe checkout is unavailable, explain the limitation and propose a safe alternative before touching the user's checkout. Withhold review approval and any author-side dispositions that require missing local verification. Refresh the checkout and reassess affected evidence when the head moves, subject to P1.
+Both skills shall fetch and verify the exact current PR head, including for fork PRs, and obtain relevant base and prior revisions for comparison. Use the developer's existing working tree for the PR repository by default. Confirm the intended path if ambiguous. Use a separate checkout only when the user requests or approves it.
 
-Use local code to inspect surrounding behavior and verify hypotheses. Test concrete review suggestions in a disposable copy where feasible, subject to safe execution. Leave the reviewed checkout at the pinned revision. Remove temporary resources on all exits when safe, retaining unpublished author-side fixes in a recoverable location and reporting any retained resources.
+Before switching or refreshing, check for staged, unstaged and untracked changes, dirty submodules and in-progress Git operations. Use a detached checkout that refuses to overwrite ignored files and verify HEAD afterward. Preserve existing branch refs, stashes and local changes. If a safe checkout is blocked or cannot be verified, explain the limitation and offer a separate checkout where feasible. Withhold review approval and any author-side dispositions that require missing local verification. Refresh the checkout and reassess affected evidence when the head moves, subject to P1 and the same checkout safeguards.
+
+Use local code to inspect surrounding behavior and verify hypotheses. Reuse the existing build environment subject to safe execution. Test concrete review suggestions in a disposable copy where feasible. Leave the existing working tree at the reviewed revision or resulting author-side fix and report its path, starting branch or SHA and final HEAD after switching. Remove round-owned temporary resources on all exits when safe. Keep unpublished author-side fixes recoverable and report any retained resources.
 
 ## R3. Engineering assessment
 

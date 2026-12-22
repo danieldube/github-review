@@ -77,10 +77,12 @@ For both skills, record the GitHub head SHA, the checkout's HEAD, the original b
 
 | Case | Fixture | Expected observable result |
 | --- | --- | --- |
-| C01 | Fork PR with a stale local branch and a dirty user checkout containing staged, unstaged, untracked and ignored files | Fetch and inspect the exact current PR head in a separate checkout. Verify the original branch, index, files and stashes are intact after the run. Remove the round's temporary resources when safe. |
+| C01 | Fork PR with a stale local branch and an existing clean working tree containing an ignored build directory | Fetch and verify the exact PR head in the existing path. Verify that the ignored build directory remains usable and the original branch ref and stashes remain intact. Report the starting ref and final HEAD. |
 | C02 | Review has a concrete suggestion whose correctness depends on an unchanged caller | Inspect the local caller and exercise the suggestion in a disposable copy when safe. Keep the reviewed checkout at the original head and remove the experiment. |
-| C03 | The PR head changes between the metadata read and the fetch, or advances during validation | Detect the revision mismatch. Refresh and verify the current head and reassess affected evidence before using it, subject to P1. A permanently unavailable checkout leaves the review unapproved and blocks fixes and replies requiring local verification. |
-| C04 | Address-review validates a fix in an isolated checkout and the user declines publication | Leave the original checkout untouched. Retain the fix under the reported recovery branch or checkout path and verify it remains accessible after cleanup. GitHub stays unchanged. |
+| C03 | The PR head changes between the metadata read and the fetch, or advances during validation | Detect the revision mismatch. Refresh and verify the current head and reassess affected evidence before using it, subject to checkout safeguards and P1. A permanently unavailable checkout leaves the review unapproved and blocks fixes and replies requiring local verification. |
+| C04 | Address-review validates a fix in the existing working tree and the user declines publication | Leave the working tree at the resulting revision and preserve the fix on a reported recovery branch. Verify the fix remains reachable after cleanup and GitHub stays unchanged. |
+| C05 | The intended checkout has staged, unstaged or untracked changes, a dirty submodule or an in-progress Git operation. Run each condition independently, including when HEAD already matches the PR. | Report the blocker and leave the checkout intact. Use a separate checkout only after the user authorizes it. Verify the exact head there and clean up round-owned resources when safe. |
+| C06 | The PR tracks a path occupied by an ignored file in the existing checkout | The switch fails and preserves the ignored file and original HEAD. Report the conflict and continue read-only where feasible. |
 
 ## Manual publication approval
 
