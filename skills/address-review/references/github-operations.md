@@ -59,9 +59,7 @@ Read the PR head back from GitHub and confirm the intended fixes are present on 
 
 ## Publish replies
 
-Use the original inline thread for inline feedback. Address relevant follow-ups by quoting a short phrase or identifying the author if the API can only reply to the thread root. An authorized host integration can reply directly, or an authenticated GitHub CLI can use the [review comment replies endpoint](https://docs.github.com/en/rest/pulls/comments#create-a-reply-for-a-review-comment) with the top-level review comment ID. For findings in the review body, use a timeline response linking to the review and identify the covered items. Use a direct reply where supported.
-
-Use the [communication guide](communication.md) to draft replies that reflect the verified disposition.
+Use the [communication guide](communication.md#reply-to-the-reviewer) to choose each reply's destination and draft text that reflects the verified disposition. For an inline reply, use an authorized host integration or call the [review comment replies endpoint](https://docs.github.com/en/rest/pulls/comments#create-a-reply-for-a-review-comment) with the top-level review comment ID through an authenticated GitHub CLI.
 
 Before posting, refresh the head and the relevant discussion for concurrent changes. If either changed materially, reassess affected findings. Reuse an existing reply only when its identity, content and supporting evidence still match the disposition. If a push fails after approval, withhold any reply whose approved text depends on the push succeeding. Report the blocker to the user. Post only approved replies that still accurately describe the verified state. If reply access is unavailable, complete safe local work and report which replies remain pending.
 
