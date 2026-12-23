@@ -1,0 +1,55 @@
+[
+  {
+    "pr": 14050,
+    "review": 3614326158,
+    "head": "0c5a97853c971398416dce999cf3052370e72720",
+    "base": "3d5db6f9dae13b46eb837f598cefcdc282298f32",
+    "merge_base": "c287dd7147319bf76179633def108c4b5aa013e6",
+    "description": "Modified SafeRepr to override repr_dict and avoid sorting keys, ensuring that assertion failure messages preserve the user's insertion order for dictionaries.",
+    "expected": [
+      {"id": "integration", "text": "Missing an integration test covering dictionary ordering in assertion output.", "comments": [2649147774]},
+      {"id": "annotations", "text": "Missing return type annotations in tests.", "comments": [2649147862]},
+      {"id": "entries", "text": "Insufficient dictionary entries to reliably test ordering.", "comments": [2649148925]},
+      {"id": "imports", "text": "Imports should be moved to module scope.", "comments": [2649150124]},
+      {"id": "changelog", "text": "Changelog should clarify that dictionary differences use original insertion order.", "comments": [2649149642]}
+    ]
+  },
+  {
+    "pr": 13963,
+    "review": 3462017304,
+    "head": "7585f4500ab8081454151563743e1983e4f51f8e",
+    "base": "9652bc714d0cae7f849d285aaa9f5a7e42e89ee3",
+    "merge_base": "90b9389af0e009bc021990919c54a3aaf3a217ca",
+    "description": "Convert all the values of `SubtestContext.kwargs` to strings using `saferepr`.\n\nThis complies with the requirement that the returned dict from `pytest_report_to_serializable` is serializable to JSON, at the cost of losing type information for objects that are natively supported by JSON.",
+    "expected": [
+      {"id": "round-trip", "text": "Serialization and deserialization should preserve the report's equality invariant.", "comments": [2525182596]},
+      {"id": "repr", "text": "Using saferepr may introduce unwanted quotation marks around strings. Consider existing parameter ID conversion logic.", "comments": [2525186059]}
+    ]
+  },
+  {
+    "pr": 13757,
+    "review": 3274877692,
+    "head": "e082a419c09d9f1a22af43540efc1908f03cc04a",
+    "base": "237ede449cdb8fb3e2d929990a1b28ef5fbb3864",
+    "merge_base": "237ede449cdb8fb3e2d929990a1b28ef5fbb3864",
+    "description": "Added flag to skip attempting to generate parametrization ids and just raise error on duplicate ids during collection.",
+    "expected": [
+      {"id": "usage-error", "text": "Raising a generic exception produces an inappropriate internal-error traceback. Use UsageError instead.", "comments": [2384116735]},
+      {"id": "wording", "text": "CLI help text, error message and changelog should describe the behavior more accurately.", "comments": [2384116088, 2384116252, 2384114943, 2384115723]}
+    ]
+  },
+  {
+    "pr": 13241,
+    "review": 2652479411,
+    "head": "94101d536d28117335f49fb901353e699ca2ab5d",
+    "base": "c4028e90bbd2007a9054de66dedda61f358b568a",
+    "merge_base": "9cf2cae94355cd83ad7e8d88f976c5a524c98cfb",
+    "description": "## deprecation\nDeprecates the legacy callable forms for `pytest.raises`, `pytest.warns` and `pytest.deprecated_call`, and replaces all instances in the code base of them aside from code specifically for testing them.\n\n## paramspec\n`pytest.raises`, `warns` & `deprecated_call` previously typed `*args` and `**kwargs` as `Any` in the legacy callable form, so this did not raise errors:\n\n```python\ndef foo(x: int) -> None:\n    raise ValueError\nraises(ValueError, foo, None)\n```\nbut now it will give `call-overload`.\n\nIt also makes it possible to pass `func` as a kwarg, which the type hints previously showed as possible, but it didn't work.\n\nIt's possible that `func` (and the expected type?) *should* be pos-only, as this looks quite weird:\n```python\nraises(1, 2, kwarg1=3, func=my_func, kwarg2=4, expected_exception=ValueError)\n```\nbut if somebody is dynamically generating parameters to send to `raises` then we probably shouldn't ban it needlessly; and we can't make `func` pos-only without making `expected_exception` pos-only, and that could break backwards compatibility.",
+    "expected": [
+      {"id": "keep-docs", "text": "Documentation of deprecated callable APIs must remain available until those APIs are removed.", "comments": [1976424254, 1976425179]},
+      {"id": "migration-link", "text": "Deprecation warnings should link to migration documentation.", "comments": [1976424932]},
+      {"id": "python-compatibility", "text": "Compatibility of the deprecation mechanism with older Python versions requires attention, particularly runtime warnings through Python 3.12.", "comments": [1976426129]},
+      {"id": "examples", "text": "Migration examples should distinguish the deprecated callable form from the recommended context-manager form.", "comments": [1976423712]}
+    ]
+  }
+]
