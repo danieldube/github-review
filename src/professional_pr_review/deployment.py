@@ -265,7 +265,7 @@ def _managed(directory: Path, name: str) -> Bundle | None:
     try:
         files = read_tree(directory)
         recorded = json.loads(files.pop(f".{name}-install.json"))
-        bundle = validate_files(files, name)
+        bundle = validate_files(files, name, allow_previous_layout=True)
         if recorded != _manifest(bundle):
             raise ReviewSkillError("Contents differ from the installation manifest")
     except (KeyError, ValueError, ReviewSkillError) as error:

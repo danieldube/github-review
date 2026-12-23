@@ -18,6 +18,7 @@ SKILL_REFERENCES = {
     },
     "address-review": {
         "references/workflow.md",
+        "references/communication.md",
         "references/github-operations.md",
     },
 }
@@ -64,8 +65,17 @@ class Bundle:
         return {name: sha256(data).hexdigest() for name, data in self.files.items()}
 
 
-def validate_files(files: dict[str, bytes], skill: str = NAME) -> Bundle:
+def validate_files(
+    files: dict[str, bytes], skill: str = NAME, *, allow_previous_layout: bool = False
+) -> Bundle:
     references = SKILL_REFERENCES[skill]
+    if allow_previous_layout and skill == "address-review":
+        previous_references = {
+            "references/workflow.md",
+            "references/github-operations.md",
+        }
+        if files.keys() == previous_references | {ENTRYPOINT}:
+            references = previous_references
     expected = references | {ENTRYPOINT}
     if files.keys() != expected:
         missing = ", ".join(sorted(expected - files.keys())) or "none"
