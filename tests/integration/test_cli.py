@@ -6,7 +6,8 @@ from pathlib import Path
 
 import pytest
 
-from professional_pr_review.bundle import load_bundle, validate_files
+from professional_pr_review import cli
+from professional_pr_review.bundle import ReviewSkillError, load_bundle, validate_files
 from professional_pr_review.cli import main
 
 
@@ -87,6 +88,22 @@ def test_repo_scope_discovers_root(
     assert main(["install", "--scope", "repo", "--repo", str(tmp_path)]) == 0
     assert main(["uninstall", "--scope", "repo"]) == 0
     assert not target.exists()
+
+
+def test_uninstall_does_not_load_bundles(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    subprocess.run(["git", "init", "-q", str(tmp_path)], check=True)
+    scope = ["--scope", "repo", "--repo", str(tmp_path)]
+    assert main(["install", *scope]) == 0
+
+    def unavailable_bundle(name: str) -> None:
+        raise ReviewSkillError(f"Bundle unavailable: {name}")
+
+    monkeypatch.setattr(cli, "load_bundle", unavailable_bundle)
+    assert main(["uninstall", *scope]) == 0
+    assert not (tmp_path / ".agents" / "skills" / "review-pr").exists()
+    assert not (tmp_path / ".agents" / "skills" / "address-review").exists()
 
 
 def test_non_repo_returns_error(
