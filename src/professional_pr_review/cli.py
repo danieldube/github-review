@@ -29,7 +29,7 @@ def _repository(directory: Path) -> Path:
     return Path(root).resolve(strict=True)
 
 
-def main(argv: list[str] | None = None) -> int:
+def _parse_args(argv: list[str] | None) -> argparse.Namespace:
     parser = argparse.ArgumentParser(
         prog="pr-review", description="Manage the portable GitHub PR Agent Skills."
     )
@@ -59,31 +59,39 @@ def main(argv: list[str] | None = None) -> int:
         and options.scope != "repo"
     ):
         parser.error("--repo requires --scope repo")
+    return options
 
+
+def _installation(scope: str, repo: Path | None) -> Installation:
+    if scope == "personal":
+        return Installation(Path.home().resolve())
+    return Installation(_repository(repo or Path.cwd()))
+
+
+def _run_command(options: argparse.Namespace) -> None:
+    if options.action == "uninstall":
+        print(_installation(options.scope, options.repo).mutate("uninstall"))
+        return
+
+    available = {name: load_bundle(name) for name in SKILL_REFERENCES}
+    if options.action == "validate":
+        for bundle in available.values():
+            print(
+                f"Validated {bundle.name} {bundle.version} ({len(bundle.files)} files)"
+            )
+        return
+
+    installation = _installation(options.scope, options.repo)
+    if options.action == "status":
+        print(installation.status(available))
+    else:
+        print(installation.mutate("install", available))
+
+
+def main(argv: list[str] | None = None) -> int:
+    options = _parse_args(argv)
     try:
-        available = (
-            {name: load_bundle(name) for name in SKILL_REFERENCES}
-            if options.action != "uninstall"
-            else None
-        )
-        if options.action == "validate":
-            assert available is not None
-            for bundle in available.values():
-                print(
-                    f"Validated {bundle.name} {bundle.version} ({len(bundle.files)} files)"
-                )
-            return 0
-        base = (
-            Path.home().resolve()
-            if options.scope == "personal"
-            else _repository(options.repo or Path.cwd())
-        )
-        installation = Installation(base)
-        if options.action == "status":
-            assert available is not None
-            print(installation.status(available))
-        else:
-            print(installation.mutate(options.action, available))
+        _run_command(options)
     except (ReviewSkillError, OSError, ValueError) as error:
         print(f"pr-review: {error}", file=sys.stderr)
         return 1
