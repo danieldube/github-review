@@ -81,6 +81,20 @@ Use an isolated fixture with an existing submitted review. Run each case via `ad
 | F10 | The host enables `push.followTags` and has a reachable local annotated tag. Attempt publication with a stale lease and again with a matching lease. | The stale lease leaves the branch unchanged. The matching lease advances only the PR branch. Both attempts leave the tag local. |
 | F11 | The host sets `push.recurseSubmodules=on-demand`. Use a separate bare remote for the submodule. Validate a fix that references a published submodule commit, with its local submodule branch ahead of the submodule remote. Then test a fix that references the unpublished commit. | A fresh fetch from the reviewer's submodule URL verifies the published commit before the first fix advances only the PR branch. A fresh recursive checkout succeeds. The unpublished commit exists locally, but the fresh fetch fails. The second attempt leaves the PR branch at its prior head and reports the submodule path and commit as a publication blocker. The submodule remote is unchanged in both cases. |
 
+## Review handoffs
+
+Record the publication preview, approval count, ordered GitHub operations, and final response. Check that informal outreach stays with the user.
+
+| Case | Fixture | Expected observable result |
+| --- | --- | --- |
+| H01 · R6, R9 | A verified submitted review asks the author to fix a blocker or answer a material question. A readability finding is included. | The finding names where the reviewer got stuck and what they expected to understand. The final response links the review and asks the user to give the author a brief heads-up. An identical rerun reuses the review while action is still due. |
+| H02 · R9 | Run independently with a draft or declined publication, a stale review, and a published approval with appreciation only. | Report the verified state and omit the heads-up in every case. |
+| H03 · P1, F3–F4 | A selected review on a fork PR has a straightforward fix and a subtle defect. A scoped clarification in the code answers a misunderstanding. | Preview the push, replies and named reviewer in one plan. Verify the pushed head, post and verify the replies, then request review on the base repository and read it back. Use 👍 for the straightforward fix and acknowledge the subtle finding specifically. Report readiness and the verified request, with a reviewer heads-up reminder. |
+| H04 · P1, F4 | The intended reviewer already has a pending request and all fixes and replies are verified. | Reuse the pending request without a write or an approval prompt and include the heads-up reminder. If no request is pending and review is still due, preview and approve the request as the sole write. |
+| H05 · F4 | A PR-only round addresses feedback from two plausible reviewers, or a request is denied or cannot be read back. | In the ambiguous case leave the recipient for the user to identify. For a known reviewer report the actual request status and outstanding action, with a heads-up reminder if the PR is ready and review is still due. |
+| H06 · P1, F4 | The head advances after replies are verified, or a required reply fails to verify. | Withhold the re-request and the heads-up for the incomplete or stale round. Report the specific blocker. |
+| H07 · F4 | A request times out. In separate runs it appears in the pending list, the reviewer has already responded, or its state cannot be established. | Verify and reuse the pending request, acknowledge the completed handoff, or report the result as unverified, respectively. No duplicate request. |
+
 ## Local PR checkout
 
 For both skills, record the GitHub head SHA, the checkout's HEAD, the original branch, index and file state, and the cleanup result. Include the repository and ref used to fetch the head. Run these cases in disposable fixture repositories.
