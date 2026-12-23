@@ -7,7 +7,12 @@ from pathlib import Path
 import pytest
 
 from professional_pr_review import cli
-from professional_pr_review.bundle import ReviewSkillError, load_bundle, validate_files
+from professional_pr_review.bundle import (
+    Bundle,
+    ReviewSkillError,
+    load_bundle,
+    validate_files,
+)
 from professional_pr_review.cli import main
 
 
@@ -49,6 +54,75 @@ def test_managed_review_installation_upgrades_to_both_skills(
     assert main(["uninstall", *scope]) == 0
     assert not original.exists()
     assert not (skills / "address-review").exists()
+
+
+@pytest.fixture
+def previous_address_review(tmp_path: Path) -> Path:
+    subprocess.run(["git", "init", "-q", str(tmp_path)], check=True)
+    name = "address-review"
+    target = tmp_path / ".agents" / "skills" / name
+    previous = Bundle(
+        "0.2.4",
+        {
+            "SKILL.md": (
+                b"---\nname: address-review\ndescription: Address review feedback\n"
+                b'license: MIT\nmetadata:\n  version: "0.2.4"\n---\n'
+                b"Read the [workflow](references/workflow.md) and "
+                b"[GitHub operations](references/github-operations.md).\n"
+            ),
+            "references/workflow.md": b"Evaluate and fix review findings.\n",
+            "references/github-operations.md": b"Verify the head before publishing.\n",
+        },
+        name,
+    )
+    for filename, content in previous.files.items():
+        path = target / filename
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_bytes(content)
+    (target / f".{name}-install.json").write_text(
+        json.dumps(
+            {
+                "schema": 1,
+                "name": name,
+                "version": previous.version,
+                "files": previous.checksums,
+            }
+        ),
+        encoding="utf-8",
+    )
+    return target
+
+
+@pytest.mark.parametrize("action", ["install", "uninstall"])
+def test_accepts_previous_managed_address_review(
+    previous_address_review: Path,
+    tmp_path: Path,
+    capsys: pytest.CaptureFixture[str],
+    action: str,
+) -> None:
+    scope = ["--scope", "repo", "--repo", str(tmp_path)]
+    assert main(["status", *scope]) == 0
+    assert "Installed 0.2.4 (differs from available package)" in capsys.readouterr().out
+    assert main([action, *scope]) == 0
+    if action == "install":
+        bundle = load_bundle("address-review")
+        for filename, content in bundle.files.items():
+            assert (previous_address_review / filename).read_bytes() == content
+    else:
+        assert not previous_address_review.exists()
+
+
+def test_rejects_modified_previous_address_review(
+    previous_address_review: Path,
+    tmp_path: Path,
+    capsys: pytest.CaptureFixture[str],
+) -> None:
+    workflow = previous_address_review / "references" / "workflow.md"
+    workflow.write_bytes(b"Local customization.\n")
+    scope = ["--scope", "repo", "--repo", str(tmp_path)]
+    assert main(["install", *scope]) == 1
+    assert "Conflicting installation" in capsys.readouterr().err
+    assert workflow.read_bytes() == b"Local customization.\n"
 
 
 def test_personal_install_uses_isolated_home(

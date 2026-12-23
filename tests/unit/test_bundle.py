@@ -53,3 +53,10 @@ def test_rejects_plain_description_with_implicit_yaml_type(description: bytes) -
     files["SKILL.md"] = b"\n".join(lines)
     with pytest.raises(ReviewSkillError, match="plain YAML description"):
         validate_files(files)
+
+
+def test_address_review_bundle_requires_communication_guide() -> None:
+    files = load_bundle("address-review").files.copy()
+    del files["references/communication.md"]
+    with pytest.raises(ReviewSkillError, match=r"missing references/communication.md"):
+        validate_files(files, "address-review")

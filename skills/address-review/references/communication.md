@@ -2,7 +2,7 @@
 
 ## Clarify what readers need
 
-When a reviewer misunderstands the code, check what a future reader could infer from the same code and docs. If a scoped change would make the intent or invariant easier to discover, make it and explain it in the reply. Ask a focused question if the feedback remains unclear.
+When a reviewer misunderstands the code, check what a future reader could infer from the same code and docs. If a scoped change would make the intent or invariant easier to discover, make it and explain it in the reply. Ask a focused question if the feedback remains unclear. See Michael Lynch’s [How to Make Your Code Reviewer Fall in Love with You](https://mtlynch.io/code-review-love/).
 
 ## Reply to the reviewer
 
