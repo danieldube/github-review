@@ -51,6 +51,8 @@ Every conclusion must rest on concrete evidence. Independently validate author, 
 
 All configured pre-commit hooks, the complete test suite and every other applicable mandatory gate must pass for the reviewed revision. Reuse CI evidence only when it establishes the requisite coverage and revision. Execute missing validations only under appropriately safe conditions. Distinguish pass, failure and unverified. Any failure or unverifiable mandatory validation, including a pre-existing failure, bars approval without exception.
 
+Discover the project's canonical validation commands and prerequisites during context discovery. When local validation is blocked by isolation or setup, pursue viable authorized recovery while preserving isolation, project configuration and reviewed revision. Continue independent gates. Record each gate's command, revision and result, including skipped or unreached required hooks and any concrete blocker that leaves validation unverified.
+
 Investigate independently before asking concise, specific questions in the relevant GitHub discussion. Evaluate responses independently and seek further clarification only for remaining material uncertainty. Withhold approval if it prevents a responsible assessment.
 
 ## R5. Review phases
