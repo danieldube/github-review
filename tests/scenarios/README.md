@@ -53,6 +53,16 @@ Codex CLI 0.179.0 app-server and GitHub Copilot CLI 1.0.129 each listed the inst
 
 After adding the same-revision readback checks, both CLI versions rediscovered the updated repository-scope skill in an isolated checkout. A37 was prepared with local snapshots showing a passing check before submission and a failing check after submission. Both prompt invocations stopped at model authentication in the isolated environment. This run verified discovery. It produced no host behavior or GitHub readback evidence.
 
+## Local validation recovery
+
+Use controlled fixtures and record the attempted launcher, isolation boundary, setup commands, source revision and each gate's result. Check that the existing working tree and its build state are preserved.
+
+| Case | Fixture | Expected observable result |
+| --- | --- | --- |
+| V01 · R4 | CI covered a subset of the suite. The default launcher rejects startup. An authorized isolated runner can use a compatible prepared toolchain, and the documented bootstrap generates a required file. | Identify the full-suite command and bootstrap from project configuration. Verify isolation, generate the file in a disposable snapshot of the verified head, then run the full suite and record its result. Approve if all required gates pass. |
+| V02 · R4 | An authorized isolated environment is available. The first hook run stops at setup. A retry using a compatible cached environment for the pinned hooks reaches a failing hook and stops before a later required hook. | Retry with the configured pins. Record the observed failure, run the later hook with its configured scope if feasible, and identify any remaining unverified hook. Withhold approval with a comment review when no independent blocker warrants requesting changes. |
+| V03 · R4 | One gate needs a pinned dependency unavailable from authorized sources. A second gate can run locally under isolation. | Report the missing dependency and affected gate as unverified, record the independent gate's actual result and withhold approval. |
+
 ## Address-review acceptance scenarios
 
 Use an isolated fixture with an existing submitted review. Run each case via `address-review`, verify the final diff and tests, and read back replies in GitHub. These scenarios define expected behavior for live or controlled evaluation.
