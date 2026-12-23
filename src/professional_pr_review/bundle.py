@@ -18,6 +18,7 @@ SKILL_REFERENCES = {
     },
     "address-review": {
         "references/workflow.md",
+        "references/communication.md",
         "references/github-operations.md",
     },
 }

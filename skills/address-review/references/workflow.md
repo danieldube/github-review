@@ -12,8 +12,6 @@ Read the PR purpose, applicable repository and directory instructions, acceptanc
 
 For gaps in test coverage, add a meaningful test and verify it exercises the reported behavior. For documentation-only, mechanical or otherwise non-testable corrections, use the relevant direct check and explain the evidence. When pre-fix execution is unavailable, state what prevented it and record whatever verification is possible. Keep existing test assertions and quality gates intact unless changing them is itself justified by the finding and project requirements.
 
-When a reviewer misunderstands the code, check what a future reader could infer from the same code and docs. If a scoped change would make the intent or invariant easier to discover, make it and explain it in the reply. Ask a focused question if the feedback remains unclear.
-
 ## Validate the combined changes
 
 Run the focused checks for each fix, then the applicable test suite, hooks and required checks proportionate to the impact and project rules. Record the commands, results, verified revision or local diff, and any failures or unverified checks. Compare with the baseline when necessary to substantiate a pre-existing failure. Inspect the final diff for unrelated edits and interactions between fixes. Preserve user changes and hand off the validated diff and dispositions to [GitHub publication](github-operations.md#publish-fixes).
