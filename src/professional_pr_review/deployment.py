@@ -122,7 +122,7 @@ class Installation:
         if action != "uninstall" and (
             available is None or available.keys() != SKILL_REFERENCES.keys()
         ):
-            raise ValueError("Both bundled skills are required")
+            raise ValueError("All bundled skills are required")
         desired = {
             name: available[name] if action != "uninstall" and available else None
             for name in SKILL_REFERENCES
@@ -131,7 +131,7 @@ class Installation:
         if action == "install":
             self.skills.mkdir(parents=True, exist_ok=True)
         if not self.agents.is_dir():
-            return f"Both skills are already absent at {self.skills}"
+            return f"Bundled skills are already absent at {self.skills}"
 
         # Use the original review-pr lock for compatibility with its installer.
         with _locked(self.agents / ".review-pr.lock"):
@@ -141,15 +141,15 @@ class Installation:
             installed = self._installed()
             existing = any(bundle is not None for bundle in installed.values())
             if action == "uninstall" and not existing:
-                return f"Both skills are already absent at {self.skills}"
+                return f"Bundled skills are already absent at {self.skills}"
 
             if installed == desired:
-                return f"Both skills are already current at {self.skills}"
+                return f"Bundled skills are already current at {self.skills}"
             self._deploy(installed, desired)
             verb = "Updated" if existing else "Installed"
             if action == "uninstall":
                 verb = "Uninstalled"
-            return f"{verb} both skills at {self.skills}"
+            return f"{verb} bundled skills at {self.skills}"
 
     def _deploy(
         self, installed: dict[str, Bundle | None], desired: dict[str, Bundle | None]

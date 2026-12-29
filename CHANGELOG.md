@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.3.0
+
+- Add `implement-increment` to evaluate GitHub issues or written proposals and deliver verified increments through pull requests.
+- Install and update all three skills together through `pr-review`. Re-run install after upgrading the CLI to add the new skill to an existing managed installation.
+
 ## 0.2.4
 
 - Use the developer's existing working tree for verified PR checkouts by default in both skills. Reuse local build state, guard against overwriting local files and require user authorization for a separate checkout.

@@ -1,15 +1,16 @@
 # Professional GitHub PR Review
 
-Use Codex or GitHub Copilot to review a GitHub pull request or act on feedback on your own PR. Choose the skill that matches your role.
+Use Codex or GitHub Copilot to deliver a project increment, review a GitHub pull request, or act on feedback on your own PR. Choose the skill that matches your role.
 
+- [`implement-increment`](skills/implement-increment/) evaluates an issue proposal, implements the accepted scope, and takes the verified increment to a pull request.
 - [`review-pr`](skills/review-pr/) checks the code, test results, and discussion, then prepares a GitHub review. Run it again after the author pushes fixes to verify the changes.
 - [`address-review`](skills/address-review/) evaluates feedback on your PR, tests fixes where applicable, and prepares replies to reviewers.
 
-Both skills show you what they plan to publish and wait for your approval before writing to GitHub. After publishing, they verify the result on GitHub.
+The skills show you what they plan to publish and wait for your approval before writing to GitHub. After publishing, they verify the result on GitHub.
 
 ## Install the skills
 
-Use the `pr-review` installer to manage both skills together, or [copy the skill folders directly](#install-without-python).
+Use the `pr-review` installer to manage all bundled skills together, or [copy the skill folders directly](#install-without-python).
 
 ### Set up the installer
 
@@ -43,7 +44,7 @@ If you already have a release wheel, use `python -m pip install path/to/wheel.wh
 
 ### Use the skills across repositories
 
-A personal installation puts both skills in `~/.agents/skills/`.
+A personal installation puts all bundled skills in `~/.agents/skills/`.
 
 ```sh
 pr-review install
@@ -64,21 +65,33 @@ You can run these commands from elsewhere by adding `--repo /path/to/checkout`. 
 
 ### Install without Python
 
-From this repository, copy the complete [`skills/review-pr`](skills/review-pr/) and [`skills/address-review`](skills/address-review/) folders, including their `references/` subfolders, into `~/.agents/skills/` for personal use or `.agents/skills/` at the root of your target repository. Create the destination directory if needed. To update or remove a manually copied skill, manage its folder directly. [Codex skill locations](https://learn.chatgpt.com/docs/build-skills#where-codex-loads-local-skills) · [Copilot CLI skill locations](https://docs.github.com/en/copilot/how-tos/copilot-cli/customize-copilot/add-skills#adding-a-skill-that-someone-else-has-created)
+From this repository, copy the complete [`skills/implement-increment`](skills/implement-increment/), [`skills/review-pr`](skills/review-pr/), and [`skills/address-review`](skills/address-review/) folders, including their `references/` subfolders, into `~/.agents/skills/` for personal use or `.agents/skills/` at the root of your target repository. Create the destination directory if needed. To update or remove a manually copied skill, manage its folder directly. [Codex skill locations](https://learn.chatgpt.com/docs/build-skills#where-codex-loads-local-skills) · [Copilot CLI skill locations](https://docs.github.com/en/copilot/how-tos/copilot-cli/customize-copilot/add-skills#adding-a-skill-that-someone-else-has-created)
 
 ### Check that your assistant can see the skills
 
-`pr-review status` checks the files installed by the CLI. After either installation method, open your target repository in your assistant and check that both `review-pr` and `address-review` appear.
+`pr-review status` checks the files installed by the CLI. After either installation method, open your target repository in your assistant and check that `implement-increment`, `review-pr`, and `address-review` appear.
 
 - In Codex, open `/skills`. Restart the session if the skills are missing. [Codex skill documentation](https://learn.chatgpt.com/docs/build-skills)
 - In GitHub Copilot CLI, run `/skills reload` followed by `/skills list`. [Copilot CLI skill commands](https://docs.github.com/en/copilot/how-tos/copilot-cli/customize-copilot/add-skills#skills-commands-in-the-cli)
 - In an IDE, check the skill picker and the client's configured skill directories.
 
+## Implement an increment
+
+Open the target repository in your assistant and supply a GitHub issue URL or a written issue description. A written description can include the problem, expected behavior, and relevant constraints.
+
+| Assistant | Command or prompt |
+| --- | --- |
+| Codex | `$implement-increment https://github.com/OWNER/REPO/issues/42` |
+| GitHub Copilot CLI | `/implement-increment https://github.com/OWNER/REPO/issues/42` |
+| Compatible IDE agent | `Use the implement-increment skill to evaluate and deliver this proposal: …` |
+
+The skill evaluates the proposal against project evidence and implements accepted or revised scope on an isolated branch. Publishing requires authenticated GitHub access for the target branch and PR. Review the publication preview before approving the push and PR. The skill verifies required checks on the latest revision before reporting the PR ready for review.
+
 ## Before your first review
 
 Open the target repository in Codex or GitHub Copilot and make sure your assistant has authenticated GitHub access. Reviewing requires access to the code, discussion, and checks, plus permission to submit reviews. Addressing feedback requires access to the discussion and permission to push fixes to the PR branch and post replies.
 
-Start with a clean Git working tree. Both skills fetch and verify the current PR head, including for fork PRs, and check it out in your existing working tree by default. They use a detached HEAD so they can work at the exact PR commit and reuse your local build setup. If checkout would run an executable hook, the skill asks before proceeding. The skill reports where it leaves the checkout and where to recover any unpublished fixes.
+Start with a clean Git working tree. The review skills fetch and verify the current PR head, including for fork PRs, and check it out in your existing working tree by default. They use a detached HEAD so they can work at the exact PR commit and reuse your local build setup. If checkout would run an executable hook, the skill asks before proceeding. The skill reports where it leaves the checkout and where to recover any unpublished fixes.
 
 ## Review a PR
 
@@ -110,19 +123,19 @@ Use the PR URL to cover outstanding feedback, or paste a review or comment perma
 
 ## Update or remove the skills
 
-To update, install the newer CLI from its checkout or wheel first. Then run the install command again to refresh both skills.
+To update, install the newer CLI from its checkout or wheel first. Then run the install command again to refresh the managed skills, including adding any newly bundled skills.
 
 ```sh
 pr-review install
 ```
 
-Run this command to remove both skills.
+Run this command to remove the managed skills.
 
 ```sh
 pr-review uninstall
 ```
 
-Add `--scope repo` to either command for a repository installation. The CLI stops if it finds an unmanaged copy or local edits in either skill directory.
+Add `--scope repo` to either command for a repository installation. The CLI stops if it finds an unmanaged copy or local edits in any bundled skill directory.
 
 ## For developers
 
@@ -143,9 +156,9 @@ From a clean checkout, build the release artifacts and check the wheel in a fres
 ```sh
 python -m build --outdir build/dist
 python -m twine check --strict build/dist/*
-python tests/integration/smoke_distribution.py build/dist/professional_pr_review-0.2.4-py3-none-any.whl
+python tests/integration/smoke_distribution.py build/dist/professional_pr_review-0.3.0-py3-none-any.whl
 ```
 
 The automated tests cover deployment. The [acceptance scenarios](tests/scenarios/README.md) describe how to evaluate discovery, review behavior, and GitHub publication in both assistants, and record which checks have been performed.
 
-For a release, update the version in `pyproject.toml` and both `SKILL.md` files, record changes in [CHANGELOG.md](CHANGELOG.md), and run the checks above. Tag the validated revision as `vX.Y.Z` and publish its artifacts when authorized.
+For a release, update the version in `pyproject.toml` and all bundled `SKILL.md` files, record changes in [CHANGELOG.md](CHANGELOG.md), and run the checks above. Tag the validated revision as `vX.Y.Z` and publish its artifacts when authorized.

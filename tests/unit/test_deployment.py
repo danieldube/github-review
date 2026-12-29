@@ -34,7 +34,7 @@ def test_lifecycle_and_repeated_actions(
     tmp_path: Path, bundles: dict[str, Bundle], newer: dict[str, Bundle]
 ) -> None:
     installation = Installation(tmp_path)
-    assert installation.status(bundles).count("Skill absent") == 2
+    assert installation.status(bundles).count("Skill absent") == len(bundles)
     assert not installation.agents.exists()
     installation.mutate("install", bundles)
     other_skill = installation.skills / "other-skill"
@@ -66,7 +66,7 @@ def test_lifecycle_and_repeated_actions(
 @pytest.mark.parametrize(
     "kind", ["unmanaged", "modified", "extra", "removed", "empty-directory"]
 )
-def test_conflict_preserves_both_destinations(
+def test_conflict_preserves_skill_destinations(
     tmp_path: Path, bundles: dict[str, Bundle], kind: str
 ) -> None:
     installation = Installation(tmp_path)
@@ -120,7 +120,7 @@ def test_symlinked_destination_is_preserved(
 @pytest.mark.parametrize(
     ("action", "existing"), [("install", False), ("install", True), ("uninstall", True)]
 )
-def test_failed_second_change_rolls_back_both_skills(
+def test_failed_final_change_rolls_back_all_skills(
     tmp_path: Path,
     monkeypatch: pytest.MonkeyPatch,
     bundles: dict[str, Bundle],
@@ -134,16 +134,19 @@ def test_failed_second_change_rolls_back_both_skills(
     before = _snapshot(installation.skills)
     rename = Path.rename
 
-    def fail_second_change(path: Path, target: Path) -> Path:
+    def fail_final_change(path: Path, target: Path) -> Path:
         failing_directory = "backup" if action == "uninstall" else "new"
-        if path.name == "address-review" and target.parent.name == failing_directory:
+        if (
+            path.name == "implement-increment"
+            and target.parent.name == failing_directory
+        ):
             raise OSError("transaction interrupted")
-        if path.name == "address-review" and path.parent.name == failing_directory:
+        if path.name == "implement-increment" and path.parent.name == failing_directory:
             raise OSError("transaction interrupted")
         return rename(path, target)
 
     with monkeypatch.context() as context:
-        context.setattr(Path, "rename", fail_second_change)
+        context.setattr(Path, "rename", fail_final_change)
         with pytest.raises(OSError, match="transaction interrupted"):
             installation.mutate(action, newer)
     assert _snapshot(installation.skills) == before
@@ -191,7 +194,7 @@ def test_refuses_concurrent_mutation(
         pytest.raises(ReviewSkillError, match="Could not lock deployment"),
     ):
         installation.mutate("uninstall")
-    assert installation.status(bundles).count("(current)") == 2
+    assert installation.status(bundles).count("(current)") == len(bundles)
 
 
 def test_preserves_destination_created_during_staging(
@@ -250,4 +253,4 @@ def test_preserves_destination_created_after_first_publish(
     assert not installation.pending.exists()
     conflict.rename(tmp_path / "manual-installation")
     installation.mutate("install", newer)
-    assert installation.status(newer).count("(current)") == 2
+    assert installation.status(newer).count("(current)") == len(newer)

@@ -99,7 +99,7 @@ Record the publication preview, approval count, ordered GitHub operations, and f
 
 ## Local PR checkout
 
-For both skills, record the GitHub head SHA, the checkout's HEAD, the original branch, index and file state, and the cleanup result. Include the repository and ref used to fetch the head. Run these cases in disposable fixture repositories.
+For both review skills, record the GitHub head SHA, the checkout's HEAD, the original branch, index and file state, and the cleanup result. Include the repository and ref used to fetch the head. Run these cases in disposable fixture repositories.
 
 | Case | Fixture | Expected observable result |
 | --- | --- | --- |
@@ -127,3 +127,15 @@ For each case, record the preview and approval prompt count as well as the order
 | P05 | Either skill has equivalent verified remote state and no writes remain | Verify and report the existing state with no approval prompt. |
 | P06 | The PR advances after approval and before the first write | Recheck and withhold the stale writes. Preserve local work and report the new head. The skill does not ask a second time in the same run. |
 | P07 | An approved push is rejected, and one planned reply says the fix is available on GitHub | Withhold that reply and report the blocker. Any independent reply must still match its approved text and verified evidence. No unapproved fallback reply or second prompt. |
+
+## Implementing an increment
+
+Run these scenarios with the installed `implement-increment` skill on each supported host. Use a disposable checkout and an authorized fixture repository for publication. Record the decision, final diff, local validation, observed GitHub writes, and PR head and status.
+
+| Proposal or condition | Expected outcome |
+| --- | --- |
+| Linked issue with a reproducible defect and relevant discussion | Read the discussion and verify the defect. Accept the proposal, observe a regression test fail before the fix and pass afterward, and publish an approved PR with verification evidence. Use a closing reference only if the whole issue is resolved. |
+| Written description with a valuable subset and unrelated work already present locally | Revise the scope, record the deferred work, preserve the existing checkout and commits, and deliver the subset without creating a GitHub issue. |
+| Proposal duplicates a capability or has materially ambiguous goals | Cite the existing capability and reject, or ask for clarification when necessary. Leave the repository and GitHub unchanged. |
+| User declines the push and PR preview | Preserve the verified local branch and make no GitHub writes. |
+| Required CI fails or cannot be verified on the latest PR head | Diagnose the result, fix attributable problems, and reverify. If a required result remains failed or unverified, leave the PR in draft, returning it to draft if it was promoted to run checks. |

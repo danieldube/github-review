@@ -50,8 +50,7 @@ def main(wheel: Path) -> None:
                 [cli, action, "--scope", "repo"], cwd=root, env=isolated_env, check=True
             )
             if action == "uninstall":
-                assert not (skills / "review-pr").exists()
-                assert not (skills / "address-review").exists()
+                assert list(skills.iterdir()) == []
             else:
                 for filename, data in expected.items():
                     assert (skills / filename).read_bytes() == data
