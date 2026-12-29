@@ -6,7 +6,7 @@ from pathlib import Path
 
 import pytest
 
-from professional_pr_review import cli
+from professional_pr_review import cli, deployment
 from professional_pr_review.bundle import (
     Bundle,
     ReviewSkillError,
@@ -17,7 +17,7 @@ from professional_pr_review.cli import main
 
 
 @pytest.mark.parametrize("interrupted", [False, True])
-def test_managed_review_installation_upgrades_to_both_skills(
+def test_managed_review_installation_upgrades_to_all_bundled_skills(
     tmp_path: Path, interrupted: bool
 ) -> None:
     subprocess.run(["git", "init", "-q", str(tmp_path)], check=True)
@@ -50,10 +50,53 @@ def test_managed_review_installation_upgrades_to_both_skills(
         original.rename(skills.parent / ".review-pr.previous")
     assert main(["install", *scope]) == 0
     assert (skills / "address-review" / "SKILL.md").is_file()
+    assert (skills / "implement-increment" / "SKILL.md").is_file()
     assert (original / "SKILL.md").read_bytes() == bundle.files["SKILL.md"]
     assert main(["uninstall", *scope]) == 0
     assert not original.exists()
-    assert not (skills / "address-review").exists()
+    assert list(skills.iterdir()) == []
+
+
+def test_two_skill_installation_upgrades_to_include_implement_increment(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> None:
+    subprocess.run(["git", "init", "-q", str(tmp_path)], check=True)
+    scope = ["--scope", "repo", "--repo", str(tmp_path)]
+    skills = tmp_path / ".agents" / "skills"
+    previous = {
+        name: cli.SKILL_REFERENCES[name] for name in ("review-pr", "address-review")
+    }
+
+    def load_previous_bundle(name: str) -> Bundle:
+        bundle = load_bundle(name)
+        files = bundle.files.copy()
+        files["SKILL.md"] = files["SKILL.md"].replace(
+            f'version: "{bundle.version}"'.encode(), b'version: "0.2.4"'
+        )
+        return validate_files(files, name)
+
+    with monkeypatch.context() as context:
+        context.setattr(cli, "SKILL_REFERENCES", previous)
+        context.setattr(deployment, "SKILL_REFERENCES", previous)
+        context.setattr(cli, "load_bundle", load_previous_bundle)
+        assert main(["install", *scope]) == 0
+
+    assert main(["status", *scope]) == 0
+    assert "Incomplete installation." in capsys.readouterr().out
+    assert main(["install", *scope]) == 0
+    bundle = load_bundle("implement-increment")
+    target = skills / bundle.name
+    for filename, content in bundle.files.items():
+        assert (target / filename).read_bytes() == content
+    assert main(["status", *scope]) == 0
+    status = capsys.readouterr().out
+    assert f"{bundle.name}: Available {bundle.version}" in status
+    assert status.count("(current)") == 3
+    for name in previous:
+        for filename, content in load_bundle(name).files.items():
+            assert (skills / name / filename).read_bytes() == content
+    assert main(["uninstall", *scope]) == 0
+    assert list(skills.iterdir()) == []
 
 
 @pytest.fixture

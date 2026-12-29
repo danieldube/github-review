@@ -4,8 +4,8 @@ build-backend = "hatchling.build"
 
 [project]
 name = "professional-pr-review"
-version = "0.2.4"
-description = "Deployment tooling for portable GitHub pull request Agent Skills"
+version = "0.3.0"
+description = "Deployment tooling for portable GitHub issue and pull request Agent Skills"
 readme = "README.md"
 requires-python = ">=3.12"
 license = "MIT"
@@ -32,6 +32,7 @@ packages = ["src/professional_pr_review"]
 [tool.hatch.build.targets.wheel.force-include]
 "skills/review-pr" = "professional_pr_review/skills/review-pr"
 "skills/address-review" = "professional_pr_review/skills/address-review"
+"skills/implement-increment" = "professional_pr_review/skills/implement-increment"
 
 [tool.hatch.build.targets.sdist]
 include = [

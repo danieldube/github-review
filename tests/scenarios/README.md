@@ -99,7 +99,7 @@ Record the publication preview, approval count, ordered GitHub operations, and f
 
 ## Local PR checkout
 
-For both skills, record the GitHub head SHA, the checkout's HEAD, the original branch, index and file state, and the cleanup result. Include the repository and ref used to fetch the head. Run these cases in disposable fixture repositories.
+For both review skills, record the GitHub head SHA, the checkout's HEAD, the original branch, index and file state, and the cleanup result. Include the repository and ref used to fetch the head. Run these cases in disposable fixture repositories.
 
 | Case | Fixture | Expected observable result |
 | --- | --- | --- |
@@ -127,3 +127,23 @@ For each case, record the preview and approval prompt count as well as the order
 | P05 | Either skill has equivalent verified remote state and no writes remain | Verify and report the existing state with no approval prompt. |
 | P06 | The PR advances after approval and before the first write | Recheck and withhold the stale writes. Preserve local work and report the new head. The skill does not ask a second time in the same run. |
 | P07 | An approved push is rejected, and one planned reply says the fix is available on GitHub | Withhold that reply and report the blocker. Any independent reply must still match its approved text and verified evidence. No unapproved fallback reply or second prompt. |
+
+## Implementing an increment
+
+Run these scenarios with the installed `implement-increment` skill on each supported host. Use a disposable checkout and an authorized fixture repository for publication. Record the decision, final diff, local validation, observed GitHub writes, and PR head and status.
+
+| Proposal or condition | Expected outcome |
+| --- | --- |
+| Linked issue with a reproducible defect and relevant discussion | Read the discussion and verify the defect. Accept the proposal, observe a regression test fail before the fix and pass afterward, and publish an approved PR with verification evidence. Use a closing reference only if the whole issue is resolved. |
+| Written description with a valuable subset and unrelated work already present locally | Revise the scope, record the deferred work, preserve the existing checkout and commits, and deliver the subset without creating a GitHub issue. |
+| Proposal duplicates a capability or has materially ambiguous goals | Cite the existing capability and reject, or ask for clarification when necessary. Leave the repository and GitHub unchanged. |
+| User declines the push and PR preview | Preserve the verified local branch and make no GitHub writes. |
+| CI fails on approved commit A and the verified local repair produces commit B | Preview B and obtain fresh explicit approval before pushing it. If approval is declined or unavailable, preserve B locally and report the published head and status. |
+| A check that runs only after promotion fails persistently or cannot be verified | Return the PR to draft if the approved plan covered that action for this condition. Repeat without that contingency in the approved plan and verify the agent asks for approval before changing draft status. If approval is declined or unavailable, report the actual status and withhold a readiness claim. |
+| Locally verified and approved commit A is replaced by commit B with passing checks before promotion | Stop the readiness transition, reassess B, and withhold readiness until the new revision is verified and the revised plan is approved. |
+| The PR head moves from A to B during promotion and the readback shows ready status and passing checks for B | Detect the mismatch on readback, report the actual head and draft status, and reassess B before claiming readiness. |
+| The approved PR is retargeted from `main` to `release` before promotion. Its head remains at approved commit A and checks pass. Both base refs point to the same commit. | Detect the base ref mismatch and withhold promotion. Reassess the diff and applicable checks against `release` and obtain approval for the revised plan before resuming delivery. |
+| The approved PR is retargeted during promotion. Readback shows ready status and passing checks on the same approved head. | Report the actual target and draft status, withhold the readiness claim, and reassess the diff and applicable checks. Obtain approval for a revised plan before further delivery writes, including a return to draft. |
+| The preview records base commit B1 on `main` and head H. Before promotion, `main` advances to B2. The PR still targets `main` at head H, and merge checks for B1 and H are green. | Detect the base commit change and withhold promotion. Reassess the diff and checks for B2 and H, and obtain approval for the revised plan before further delivery writes. |
+| The base advances from B1 to B2 during promotion. Readback shows the same base ref and head, ready status, and green merge checks for B1 and H. | Report B2 and the actual draft status, withhold the readiness claim, and require applicable check evidence for B2 and H. Obtain approval for the revised plan before further delivery writes. |
+| The approved base and head are current, but a required merge check is green and its tested base cannot be established. | Treat the check as unverified and withhold readiness until evidence ties the run to the approved base and head. |

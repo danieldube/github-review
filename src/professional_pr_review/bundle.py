@@ -21,6 +21,7 @@ SKILL_REFERENCES = {
         "references/communication.md",
         "references/github-operations.md",
     },
+    "implement-increment": {"references/workflow.md"},
 }
 
 

@@ -31,11 +31,12 @@ def _repository(directory: Path) -> Path:
 
 def _parse_args(argv: list[str] | None) -> argparse.Namespace:
     parser = argparse.ArgumentParser(
-        prog="pr-review", description="Manage the portable GitHub PR Agent Skills."
+        prog="pr-review",
+        description="Manage the portable GitHub issue and PR Agent Skills.",
     )
     commands = parser.add_subparsers(dest="action", required=True)
     for action, description in {
-        "install": "Install both bundled skills or refresh a managed installation",
+        "install": "Install the bundled skills or refresh a managed installation",
         "uninstall": "Remove an intact managed installation",
         "status": "Show installed and available versions",
     }.items():

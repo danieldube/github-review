@@ -5,7 +5,9 @@ import pytest
 from professional_pr_review.bundle import ReviewSkillError, load_bundle, validate_files
 
 
-@pytest.mark.parametrize("skill", ["review-pr", "address-review"])
+@pytest.mark.parametrize(
+    "skill", ["review-pr", "address-review", "implement-increment"]
+)
 def test_bundle_matches_project_version(skill: str) -> None:
     import tomllib
 
