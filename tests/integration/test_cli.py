@@ -6,14 +6,14 @@ from pathlib import Path
 
 import pytest
 
-from professional_pr_review import cli, deployment
-from professional_pr_review.bundle import (
+from github_workflow_skills import cli, deployment
+from github_workflow_skills.bundle import (
     Bundle,
-    ReviewSkillError,
+    SkillError,
     load_bundle,
     validate_files,
 )
-from professional_pr_review.cli import main
+from github_workflow_skills.cli import main
 
 
 @pytest.mark.parametrize("interrupted", [False, True])
@@ -24,12 +24,12 @@ def test_managed_review_installation_upgrades_to_all_bundled_skills(
     scope = ["--scope", "repo", "--repo", str(tmp_path)]
     skills = tmp_path / ".agents" / "skills"
     original = skills / "review-pr"
-    bundle = load_bundle()
+    bundle = load_bundle("review-pr")
     legacy_files = bundle.files.copy()
     legacy_files["SKILL.md"] = legacy_files["SKILL.md"].replace(
         f'version: "{bundle.version}"'.encode(), b'version: "0.1.0"'
     )
-    legacy = validate_files(legacy_files)
+    legacy = validate_files(legacy_files, "review-pr")
     for name, content in legacy.files.items():
         path = original / name
         path.parent.mkdir(parents=True, exist_ok=True)
@@ -176,7 +176,7 @@ def test_personal_install_uses_isolated_home(
     assert main(["validate"]) == 0
     assert main(["install"]) == 0
     target = tmp_path / ".agents" / "skills" / "review-pr"
-    bundle = load_bundle()
+    bundle = load_bundle("review-pr")
     assert {
         p.relative_to(target).as_posix() for p in target.rglob("*") if p.is_file()
     } == {
@@ -215,7 +215,7 @@ def test_uninstall_does_not_load_bundles(
     assert main(["install", *scope]) == 0
 
     def unavailable_bundle(name: str) -> None:
-        raise ReviewSkillError(f"Bundle unavailable: {name}")
+        raise SkillError(f"Bundle unavailable: {name}")
 
     monkeypatch.setattr(cli, "load_bundle", unavailable_bundle)
     assert main(["uninstall", *scope]) == 0
@@ -258,10 +258,24 @@ def test_repo_scope_supports_unicode_path(tmp_path: Path) -> None:
     }
 
     result = subprocess.run(
-        [sys.executable, "-m", "professional_pr_review", "install", "--scope", "repo"],
+        [sys.executable, "-m", "github_workflow_skills", "install", "--scope", "repo"],
         cwd=requested,
         env=env,
         capture_output=True,
     )
     assert result.returncode == 0, result.stderr
     assert (requested / ".agents" / "skills" / "review-pr" / "SKILL.md").is_file()
+
+
+def test_installer_uses_project_command_name(
+    capsys: pytest.CaptureFixture[str],
+) -> None:
+    with pytest.raises(SystemExit) as exit_info:
+        main(["--help"])
+    assert exit_info.value.code == 0
+    assert capsys.readouterr().out.startswith("usage: github-workflow-skills ")
+
+    assert (
+        main(["status", "--scope", "repo", "--repo", str(Path.cwd() / "missing")]) == 1
+    )
+    assert capsys.readouterr().err.startswith("github-workflow-skills: ")

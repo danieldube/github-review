@@ -148,10 +148,10 @@ def test_runner_rejects_checkout_containing_evaluation(
     monkeypatch: pytest.MonkeyPatch, tmp_path: Path
 ) -> None:
     monkeypatch.setattr(
-        run_cycle, "HERE", tmp_path / "github-review" / "evaluation" / "pytest"
+        run_cycle, "HERE", tmp_path / "project-checkout" / "evaluation" / "pytest"
     )
     monkeypatch.setattr(
-        run_cycle, "run", lambda *_args, **_kwargs: str(tmp_path / "github-review")
+        run_cycle, "run", lambda *_args, **_kwargs: str(tmp_path / "project-checkout")
     )
     with pytest.raises(EvaluationError, match="separate target clone"):
         run_cycle.isolated_checkout(tmp_path)

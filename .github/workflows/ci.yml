@@ -24,7 +24,7 @@ jobs:
           python-version: "3.14"
       - run: python -m pip install . --group dev
       - run: pre-commit run --all-files
-      - run: pr-review validate
+      - run: github-workflow-skills validate
       - run: python -m build
       - run: python -m twine check --strict dist/*
       - run: python tests/integration/smoke_distribution.py dist/*.whl
@@ -45,4 +45,4 @@ jobs:
         with:
           python-version: ${{ matrix.python }}
       - run: python -m pip install . --group dev
-      - run: python -m pytest --cov=professional_pr_review --cov-report=term-missing
+      - run: python -m pytest --cov=github_workflow_skills --cov-report=term-missing

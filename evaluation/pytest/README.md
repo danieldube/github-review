@@ -1,6 +1,6 @@
 # Historical pytest review evaluation
 
-This fixture evaluates the installed `review-pr` skill against four human-reviewed changes from `pytest-dev/pytest`. Setup publishes reproductions in `danieldube/pytest-review-evaluation` after checking that the repository is private. All references and evaluation outputs stay in this project. The scripts use Python 3.12+, Git, and an authenticated GitHub CLI.
+This fixture scores reviews produced by `review-pr` against four human-reviewed changes from `pytest-dev/pytest`. In the same-account cycle, `address-review` handles feedback between reviews. Setup publishes reproductions in `danieldube/pytest-review-evaluation` after checking that the repository is private. All references and evaluation outputs stay in this project. The scripts use Python 3.12+, Git, and an authenticated GitHub CLI.
 
 ## Set up the reproductions
 
@@ -22,19 +22,19 @@ Invoke `$review-pr #PR_NUMBER` for each printed target number. Follow the skill'
 
 ## Run a same-account cycle with Air
 
-Install the Air CLI and both skills for the underlying agent. Use an authenticated GitHub account that authored the mapped PR, and give the agent GitHub access under that same account. Run from the evaluation project with a separate target clone.
+Install the Air CLI and the `review-pr` and `address-review` skills for the underlying agent. Use an authenticated GitHub account that authored the mapped PR, and give the agent GitHub access under that same account. Run from the evaluation project with a separate target clone.
 
 ```sh
 python evaluation/pytest/run_cycle.py 5 --checkout /path/to/pytest-review-evaluation
 ```
 
-The runner starts a fresh interactive session for each review or correction round. It defaults to `air agents run codex --`. Use `--agent-command` to select another interactive launcher that accepts a prompt as its final argument. Confirm each publication plan in the agent session and exit the session when the skill finishes. The runner reads GitHub before deciding whether to start the next session. It pauses when a round has no verified progress, requires human action, or reaches the session limit. Rerun the same command to continue from GitHub.
+The runner starts a fresh interactive session for each round. It runs `review-pr` for the initial review, `address-review` for correction rounds, and `review-pr` again for follow-up reviews. It defaults to `air agents run codex --`. Use `--agent-command` to select another interactive launcher that accepts a prompt as its final argument. Confirm each publication plan in the agent session and exit the session when the skill finishes. The runner reads GitHub before deciding whether to start the next session. It pauses when a round has no verified progress, requires human action, or reaches the session limit. Rerun the same command to continue from GitHub.
 
 The runner uses GitHub's review threads to decide whether to start a correction round. Same-account completion requires a submitted review comment from the PR author on the current head and zero open review threads, including outdated ones. A fresh PR without a review remains pending. Thread closure measures the end of the feedback cycle. Required checks and any remaining blockers still belong in the review summary. Use `--judge-command` with the runner to refresh the report after it stops, or evaluate separately.
 
 ## Repeat the evaluation with a different skill revision
 
-Keep the four cases and the evaluator revision fixed for a comparison. Record the evaluator commit, the commits or tree hashes for both skill directories, the reviewer and judge models and settings, the CLI versions, the GitHub account and approval procedure, and the test environment. If the experiment changes only `review-pr`, keep `address-review` at the previous revision. Copy the complete skill directories, including their references, and verify that each fresh session loads the intended copies. The version in `SKILL.md` can stay the same across commits.
+Keep the four cases and the evaluator revision fixed for a comparison. Record the evaluator commit, the commits or tree hashes for `review-pr` and `address-review`, the reviewer and judge models and settings, the CLI versions, the GitHub account and approval procedure, and the test environment. If the experiment changes only `review-pr`, keep `address-review` at the previous revision. Copy the complete skill directories, including their references, and verify that each fresh session loads the intended copies. The version in `SKILL.md` can stay the same across commits.
 
 ### Create a clean run
 
@@ -90,7 +90,7 @@ python "$harness/run_cycle.py" "$pr" --checkout "$checkout"
 
 For a noninteractive Codex run, launch `codex exec` in the target checkout, use `--json` to record the `thread.started` ID, and use `-o` to save the complete publication preview outside the checkout. Ask the agent to stop at the skill's approval step. Show the preview to the operator and use `codex exec resume SESSION_ID` in the same checkout to pass back the explicit approval. The resumed session rechecks the head, publishes, and verifies the approved actions. Start a fresh session for the next round. The runner's `--agent-command` option can wrap this launcher, and `--max-sessions 1` is useful when the operator handles approval and resume separately. A preview-only turn produces the expected `Paused. No new review or author progress was verified on GitHub.` message.
 
-In same-account mode, distinguish reviewer follow-up replies from author replies by their substance and placement in the review sequence. A reviewer can add a follow-up to an existing thread after submitting a re-review on the same head. The runner can interpret that reply as author progress because both use the same login. If it selects the wrong next round, invoke `address-review` in a fresh session with the PR and a link to the outstanding reviewer reply. Resume normal runner operation after the fix and reply are verified.
+In same-account mode, distinguish reviewer follow-up replies from author replies by their substance and placement in the review sequence. A reviewer can add a follow-up to an existing thread after submitting a follow-up review on the same head. The runner can interpret that reply as author progress because both use the same login. If it selects the wrong next round, invoke `address-review` in a fresh session with the PR and a link to the outstanding reviewer reply. Resume normal runner operation after the fix and reply are verified.
 
 Confirm each publication plan if the evaluation covers the skills' default workflow. If the operator explicitly authorizes a different approval procedure for the experiment, record its scope with the results. Keep approval handling consistent when comparing runs. Keep testing isolated and verify subprocesses import the source from the reviewed revision. In the recorded run, a disposable Git archive in Bubblewrap, a read-only virtualenv with its editable source path mapped to the archive, and version metadata generated for that revision gave a reliable `python -m pytest` run. Record failures or unavailable gates in the review even when the feedback cycle can finish.
 
@@ -108,7 +108,7 @@ Keep the mapping, per-PR archives, judge inputs and responses, scores, report an
 
 ### Recorded run
 
-On 2026-12-29, target PRs #2 and #3 already had review history, so they were recreated as #6 and #7. The untouched #4 and #5 completed the four-case mapping. Both skills came from commit `f5967ed29eaae7ff5b09b5546721fd035cd33565`. The run used Codex CLI 0.180.0, `danieldube` in both roles, isolated target checkouts, and a fresh noninteractive session per round. Publication approvals were relayed through the IDE and sent back to the session before publishing. The Codex CLI default judge model was used, without an explicit model pin.
+On 2026-12-29, target PRs #2 and #3 already had review history, so they were recreated as #6 and #7. The untouched #4 and #5 completed the four-case mapping. `review-pr` and `address-review` came from commit `f5967ed29eaae7ff5b09b5546721fd035cd33565`. The run used Codex CLI 0.180.0, `danieldube` in both roles, isolated target checkouts, and a fresh noninteractive session per round. Publication approvals were relayed through the IDE and sent back to the session before publishing. The Codex CLI default judge model was used, without an explicit model pin.
 
 The final report is at `results/runs/2026-12-29/fresh/report.md` in the original evaluation checkout. The four initial reviews detected 2 of 13 reference findings and produced 16 additional valid findings, zero judged false positives and two uncertain findings. The earlier baseline report under the same run ID covers only the two previously completed cases. Compare those two cases directly when using that baseline.
 

@@ -3,9 +3,9 @@ requires = ["hatchling==1.29.0"]
 build-backend = "hatchling.build"
 
 [project]
-name = "professional-pr-review"
-version = "0.3.0"
-description = "Deployment tooling for portable GitHub issue and pull request Agent Skills"
+name = "github-workflow-skills"
+version = "0.4.0"
+description = "Installer for Agent Skills that implement increments, review pull requests, and address review feedback"
 readme = "README.md"
 requires-python = ">=3.12"
 license = "MIT"
@@ -13,7 +13,7 @@ license-files = ["LICENSE"]
 dependencies = []
 
 [project.scripts]
-pr-review = "professional_pr_review.cli:main"
+github-workflow-skills = "github_workflow_skills.cli:main"
 
 [dependency-groups]
 dev = [
@@ -27,12 +27,12 @@ dev = [
 ]
 
 [tool.hatch.build.targets.wheel]
-packages = ["src/professional_pr_review"]
+packages = ["src/github_workflow_skills"]
 
 [tool.hatch.build.targets.wheel.force-include]
-"skills/review-pr" = "professional_pr_review/skills/review-pr"
-"skills/address-review" = "professional_pr_review/skills/address-review"
-"skills/implement-increment" = "professional_pr_review/skills/implement-increment"
+"skills/review-pr" = "github_workflow_skills/skills/review-pr"
+"skills/address-review" = "github_workflow_skills/skills/address-review"
+"skills/implement-increment" = "github_workflow_skills/skills/implement-increment"
 
 [tool.hatch.build.targets.sdist]
 include = [

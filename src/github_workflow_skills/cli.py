@@ -6,8 +6,10 @@ import subprocess
 import sys
 from pathlib import Path
 
-from .bundle import SKILL_REFERENCES, ReviewSkillError, load_bundle
+from .bundle import SKILL_REFERENCES, SkillError, load_bundle
 from .deployment import Installation
+
+COMMAND = "github-workflow-skills"
 
 
 def _repository(directory: Path) -> Path:
@@ -18,9 +20,9 @@ def _repository(directory: Path) -> Path:
             capture_output=True,
         )
     except FileNotFoundError as error:
-        raise ReviewSkillError("Git is required for repository scope") from error
+        raise SkillError("Git is required for repository scope") from error
     except subprocess.CalledProcessError as error:
-        raise ReviewSkillError(f"No Git working tree at {directory}") from error
+        raise SkillError(f"No Git working tree at {directory}") from error
     # Git emits one record terminator. On POSIX, CR and LF can both be path bytes.
     if os.name == "nt":
         root = result.stdout.removesuffix(b"\n").removesuffix(b"\r").decode("utf-8")
@@ -31,8 +33,8 @@ def _repository(directory: Path) -> Path:
 
 def _parse_args(argv: list[str] | None) -> argparse.Namespace:
     parser = argparse.ArgumentParser(
-        prog="pr-review",
-        description="Manage the portable GitHub issue and PR Agent Skills.",
+        prog=COMMAND,
+        description="Manage the bundled GitHub Workflow Skills.",
     )
     commands = parser.add_subparsers(dest="action", required=True)
     for action, description in {
@@ -93,7 +95,7 @@ def main(argv: list[str] | None = None) -> int:
     options = _parse_args(argv)
     try:
         _run_command(options)
-    except (ReviewSkillError, OSError, ValueError) as error:
-        print(f"pr-review: {error}", file=sys.stderr)
+    except (SkillError, OSError, ValueError) as error:
+        print(f"{COMMAND}: {error}", file=sys.stderr)
         return 1
     return 0

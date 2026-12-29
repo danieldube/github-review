@@ -30,7 +30,7 @@ If GitHub's head advances, preserve the round's fixes, fetch and verify the new 
 
 On every exit, leave the existing working tree at its resulting revision and report its path, starting branch or SHA and final HEAD if it was switched. Do not restore it automatically. Keep unpublished fix commits reachable from a local recovery branch, including when working with a detached HEAD. Keep any working tree containing uncommitted fixes. Remove only temporary checkouts and refs created by this round and only after verifying that unpublished fixes will survive cleanup. Report the recovery branch or retained checkout path and any cleanup failure.
 
-## Manual approval
+## Publication approval
 
 Refresh the PR head and relevant discussion. Prepare any validated fix commit locally, check publication prerequisites including submodule availability, and reconcile the drafted replies against GitHub. Plan the [review handoff](#hand-back-for-review) if the expected result of the planned writes meets the readiness conditions. Check pending requests and submitted reviews while planning so you can reuse an existing request or recognize a reviewer who has already responded to this handoff. If no writes remain, skip approval and verify the existing state.
 
