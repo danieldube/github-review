@@ -92,6 +92,8 @@ Enter the command in your assistant. Replace the example URL with your PR URL.
 
 The skill prepares a review that approves the PR, requests changes, or leaves a comment, depending on what it verifies. Check the preview and approve it when you are ready to publish.
 
+The review covers every distinct, actionable finding that meets the round’s reporting threshold and is supported by evidence. Related symptoms appear together, and existing findings stay in their original discussions.
+
 ### Review again after fixes
 
 Run the same command with the same PR URL. The skill reads the earlier review and checks whether the new changes address the findings.
