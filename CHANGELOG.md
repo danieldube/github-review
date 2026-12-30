@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.4.0
+
+- Rename the project to GitHub Workflow Skills, the Python distribution and installer command to `github-workflow-skills`, and the Python package to `github_workflow_skills`.
+- Uninstall `professional-pr-review` with pip, install the new distribution, and run `github-workflow-skills install` in the same scope to update your managed installation. Skill IDs and deployment recovery remain compatible. See the [upgrade instructions](README.md#upgrade-from-professional-github-pr-review).
+
 ## 0.3.0
 
 - Add `implement-increment` to evaluate GitHub issues or written proposals and deliver verified increments through pull requests.

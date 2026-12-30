@@ -6,7 +6,7 @@ Discover existing authenticated connectors, host tools and an already configured
 
 Exhaust all pages for commits, review records, conversation, review threads and nested replies. Request resolved, unresolved and outdated threads and their current and original anchors, authors, stable IDs, reactions and viewer permissions. Distinguish a pending review from a submitted review. Keep only temporary bookkeeping for planned operations, scope, revisions, known IDs and observed states.
 
-## Manual approval
+## Publication approval
 
 Before the first GitHub write, refresh the target and evidence and reconcile the plan against existing reviews, comments and thread actions. Reuse matching actions. If the plan has no writes, skip approval and verify the existing state.
 

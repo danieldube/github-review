@@ -36,7 +36,7 @@ On every exit, leave the existing working tree at its resulting revision and rep
 
 Spend the bulk of review effort here. Trace affected code beyond the diff through dependencies, callers, consumers and operational flows. Cover all relevant changed files, requirements, components and engineering dimensions. Before publishing, check for omissions, disprove candidates where possible and consolidate duplicates. Complete relevant analysis before publishing a decision. If coverage is materially incomplete, record the gap and withhold approval.
 
-## Re-review
+## Follow-up review
 
 Compare the current increment and the change since your last reviewed revision, including rewritten history or changed base where relevant. Read each finding's whole conversation before judging it. Verify the underlying concern against current code and its callers. Independently assess explanations, alternative fixes, tests and regressions. A claimed fix or outdated comment alone is insufficient.
 

@@ -12,7 +12,7 @@ from tempfile import TemporaryDirectory
 from .bundle import (
     SKILL_REFERENCES,
     Bundle,
-    ReviewSkillError,
+    SkillError,
     is_link,
     read_tree,
     validate_files,
@@ -36,11 +36,11 @@ def _manifest(bundle: Bundle) -> dict[str, object]:
 def _locked(path: Path) -> Iterator[None]:
     # Keep one stable lock inode so a waiting process cannot acquire a stale lock.
     if _exists(path) and (is_link(path) or not path.is_file()):
-        raise ReviewSkillError(f"Unexpected lock path at {path}")
+        raise SkillError(f"Unexpected lock path at {path}")
     flags = os.O_RDWR | os.O_CREAT | getattr(os, "O_NOFOLLOW", 0)
     with os.fdopen(os.open(path, flags, 0o600), "r+b") as lock:
         if not stat.S_ISREG(os.fstat(lock.fileno()).st_mode):
-            raise ReviewSkillError(f"Expected a regular lock file at {path}")
+            raise SkillError(f"Expected a regular lock file at {path}")
         try:
             if sys.platform == "win32":
                 import msvcrt
@@ -51,9 +51,7 @@ def _locked(path: Path) -> Iterator[None]:
 
                 fcntl.flock(lock.fileno(), fcntl.LOCK_EX | fcntl.LOCK_NB)
         except OSError as error:
-            raise ReviewSkillError(
-                f"Could not lock deployment at {path}: {error}"
-            ) from error
+            raise SkillError(f"Could not lock deployment at {path}: {error}") from error
         yield
 
 
@@ -66,7 +64,7 @@ class Installation:
     def _check_parents(self) -> None:
         for directory in (self.agents, self.skills):
             if _exists(directory) and (is_link(directory) or not directory.is_dir()):
-                raise ReviewSkillError(f"Expected a regular directory at {directory}")
+                raise SkillError(f"Expected a regular directory at {directory}")
 
     def _installed(self) -> dict[str, Bundle | None]:
         return {name: _managed(self.skills / name, name) for name in SKILL_REFERENCES}
@@ -79,7 +77,7 @@ class Installation:
             lines.append(f"{name}: Available {bundle.version}")
             try:
                 installed = _managed(self.skills / name, name)
-            except ReviewSkillError as error:
+            except SkillError as error:
                 lines.append(str(error))
                 continue
             if installed is None:
@@ -175,24 +173,22 @@ class Installation:
                     _stage_bundle(stage / "new" / name, bundle)
             (stage / "plan.json").write_text(json.dumps(plan), encoding="utf-8")
             if self._installed() != installed:
-                raise ReviewSkillError("Installation changed during staging")
+                raise SkillError("Installation changed during staging")
 
             stage.rename(self.pending)
             try:
                 for name in changes:
                     target = self.skills / name
                     if _managed(target, name) != installed[name]:
-                        raise ReviewSkillError(f"Installation changed at {target}")
+                        raise SkillError(f"Installation changed at {target}")
                     if installed[name] is not None:
                         target.rename(self.pending / "backup" / name)
                     if desired[name] is not None:
                         if _exists(target):
-                            raise ReviewSkillError(
-                                f"Destination became occupied at {target}"
-                            )
+                            raise SkillError(f"Destination became occupied at {target}")
                         (self.pending / "new" / name).rename(target)
                 if self._installed() != desired:
-                    raise ReviewSkillError(
+                    raise SkillError(
                         "Installed skills differ from the intended package"
                     )
                 self.pending.rename(stage)
@@ -208,10 +204,10 @@ class Installation:
             self.pending / "removed",
         ):
             if is_link(directory) or not directory.is_dir():
-                raise ReviewSkillError(f"Invalid interrupted deployment at {directory}")
+                raise SkillError(f"Invalid interrupted deployment at {directory}")
         plan_file = self.pending / "plan.json"
         if is_link(plan_file) or not plan_file.is_file():
-            raise ReviewSkillError(f"Invalid recovery plan at {plan_file}")
+            raise SkillError(f"Invalid recovery plan at {plan_file}")
         plan = json.loads(plan_file.read_bytes())
         if (
             not isinstance(plan, dict)
@@ -227,7 +223,7 @@ class Installation:
                 for change in plan.values()
             )
         ):
-            raise ReviewSkillError(f"Invalid recovery plan at {plan_file}")
+            raise SkillError(f"Invalid recovery plan at {plan_file}")
         for name, change in plan.items():
             target = self.skills / name
             backup = self.pending / "backup" / name
@@ -245,9 +241,7 @@ class Installation:
             current = _record(_managed(target, name))
             expected = None if unpublished else after
             if previous != before or current not in (None, expected):
-                raise ReviewSkillError(
-                    f"Cannot safely recover installation at {target}"
-                )
+                raise SkillError(f"Cannot safely recover installation at {target}")
             if current is not None:
                 target.rename(removed)
             if previous is not None:
@@ -267,9 +261,9 @@ def _managed(directory: Path, name: str) -> Bundle | None:
         recorded = json.loads(files.pop(f".{name}-install.json"))
         bundle = validate_files(files, name, allow_previous_layout=True)
         if recorded != _manifest(bundle):
-            raise ReviewSkillError("Contents differ from the installation manifest")
-    except (KeyError, ValueError, ReviewSkillError) as error:
-        raise ReviewSkillError(
+            raise SkillError("Contents differ from the installation manifest")
+    except (KeyError, ValueError, SkillError) as error:
+        raise SkillError(
             f"Conflicting installation at {directory}. It is unmanaged or modified."
         ) from error
     return bundle
@@ -286,4 +280,4 @@ def _stage_bundle(stage: Path, bundle: Bundle) -> None:
         encoding="utf-8",
     )
     if _managed(stage, bundle.name) != bundle:
-        raise ReviewSkillError("Staged skill differs from the intended bundle")
+        raise SkillError("Staged skill differs from the intended bundle")

@@ -2,7 +2,7 @@ from pathlib import Path
 
 import pytest
 
-from professional_pr_review.bundle import ReviewSkillError, load_bundle, validate_files
+from github_workflow_skills.bundle import SkillError, load_bundle, validate_files
 
 
 @pytest.mark.parametrize(
@@ -31,34 +31,34 @@ def test_bundle_matches_project_version(skill: str) -> None:
     ],
 )
 def test_invalid_entrypoint(before: bytes, after: bytes, error: str) -> None:
-    files = load_bundle().files.copy()
+    files = load_bundle("review-pr").files.copy()
     assert before in files["SKILL.md"]
     files["SKILL.md"] = files["SKILL.md"].replace(before, after)
-    with pytest.raises(ReviewSkillError, match=error):
-        validate_files(files)
+    with pytest.raises(SkillError, match=error):
+        validate_files(files, "review-pr")
 
 
 def test_missing_resource() -> None:
-    files = load_bundle().files.copy()
+    files = load_bundle("review-pr").files.copy()
     del files["references/workflow.md"]
-    with pytest.raises(ReviewSkillError, match=r"missing references/workflow.md"):
-        validate_files(files)
+    with pytest.raises(SkillError, match=r"missing references/workflow.md"):
+        validate_files(files, "review-pr")
 
 
 @pytest.mark.parametrize(
     "description", [b"true", b"FALSE", b"Null ", b"Yes", b"off", b"n"]
 )
 def test_rejects_plain_description_with_implicit_yaml_type(description: bytes) -> None:
-    files = load_bundle().files.copy()
+    files = load_bundle("review-pr").files.copy()
     lines = files["SKILL.md"].splitlines()
     lines[2] = b"description: " + description
     files["SKILL.md"] = b"\n".join(lines)
-    with pytest.raises(ReviewSkillError, match="plain YAML description"):
-        validate_files(files)
+    with pytest.raises(SkillError, match="plain YAML description"):
+        validate_files(files, "review-pr")
 
 
 def test_address_review_bundle_requires_communication_guide() -> None:
     files = load_bundle("address-review").files.copy()
     del files["references/communication.md"]
-    with pytest.raises(ReviewSkillError, match=r"missing references/communication.md"):
+    with pytest.raises(SkillError, match=r"missing references/communication.md"):
         validate_files(files, "address-review")

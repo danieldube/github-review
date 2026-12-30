@@ -12,7 +12,7 @@ from zipfile import ZipFile
 def main(wheel: Path) -> None:
     wheel = wheel.resolve(strict=True)
     canonical = Path(__file__).resolve().parents[2] / "skills"
-    prefix = "professional_pr_review/skills/"
+    prefix = "github_workflow_skills/skills/"
     expected = {
         path.relative_to(canonical).as_posix(): path.read_bytes()
         for path in canonical.rglob("*")
@@ -26,14 +26,16 @@ def main(wheel: Path) -> None:
         }
     assert actual == expected, "The wheel skills differ from the canonical tree"
 
-    with TemporaryDirectory(prefix="pr-review-wheel-") as directory:
+    with TemporaryDirectory(prefix="github-workflow-skills-wheel-") as directory:
         root = Path(directory)
         environment = root / "venv"
         venv.EnvBuilder(with_pip=True).create(environment)
         windows = os.name == "nt"
         executables = environment / ("Scripts" if windows else "bin")
         python = executables / ("python.exe" if windows else "python")
-        cli = executables / ("pr-review.exe" if windows else "pr-review")
+        cli = executables / (
+            "github-workflow-skills.exe" if windows else "github-workflow-skills"
+        )
         isolated_env = os.environ.copy()
         isolated_env.pop("PYTHONPATH", None)
         subprocess.run(["git", "init", "-q", str(root)], check=True)
@@ -43,7 +45,15 @@ def main(wheel: Path) -> None:
             env=isolated_env,
             check=True,
         )
+        legacy_cli = executables / ("pr-review.exe" if windows else "pr-review")
+        assert not legacy_cli.exists(), "The wheel installed the old command"
         subprocess.run([cli, "validate"], cwd=root, env=isolated_env, check=True)
+        subprocess.run(
+            [python, "-m", "github_workflow_skills", "validate"],
+            cwd=root,
+            env=isolated_env,
+            check=True,
+        )
         skills = root / ".agents" / "skills"
         for action in ("install", "status", "install", "uninstall"):
             subprocess.run(

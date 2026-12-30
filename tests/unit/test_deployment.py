@@ -2,14 +2,14 @@ from pathlib import Path
 
 import pytest
 
-from professional_pr_review.bundle import (
+from github_workflow_skills.bundle import (
     SKILL_REFERENCES,
     Bundle,
-    ReviewSkillError,
+    SkillError,
     load_bundle,
     validate_files,
 )
-from professional_pr_review.deployment import Installation, _locked
+from github_workflow_skills.deployment import Installation, _locked
 
 
 @pytest.fixture
@@ -85,7 +85,7 @@ def test_conflict_preserves_skill_destinations(
         (target / "user-directory").mkdir()
     before = _snapshot(installation.skills)
     for action in ("install", "uninstall"):
-        with pytest.raises(ReviewSkillError, match="Conflicting installation"):
+        with pytest.raises(SkillError, match="Conflicting installation"):
             installation.mutate(action, bundles)
     assert _snapshot(installation.skills) == before
     assert "Conflicting installation" in installation.status(bundles)
@@ -110,7 +110,7 @@ def test_symlinked_destination_is_preserved(
         target.symlink_to(outside, target_is_directory=True)
     except OSError:
         pytest.skip("Directory symlinks are unavailable")
-    with pytest.raises(ReviewSkillError, match="Conflicting installation"):
+    with pytest.raises(SkillError, match="Conflicting installation"):
         installation.mutate("install", bundles)
     assert target.is_symlink()
     assert not (installation.skills / "review-pr").exists()
@@ -191,7 +191,7 @@ def test_refuses_concurrent_mutation(
     installation.mutate("install", bundles)
     with (
         _locked(installation.agents / ".review-pr.lock"),
-        pytest.raises(ReviewSkillError, match="Could not lock deployment"),
+        pytest.raises(SkillError, match="Could not lock deployment"),
     ):
         installation.mutate("uninstall")
     assert installation.status(bundles).count("(current)") == len(bundles)
@@ -210,7 +210,7 @@ def test_preserves_destination_created_during_staging(
         return write_bytes(path, data)
 
     monkeypatch.setattr(Path, "write_bytes", create_conflict)
-    with pytest.raises(ReviewSkillError, match="Conflicting installation"):
+    with pytest.raises(SkillError, match="Conflicting installation"):
         installation.mutate("install", bundles)
     assert target.is_dir()
     assert not list(target.iterdir())
@@ -244,7 +244,7 @@ def test_preserves_destination_created_after_first_publish(
 
     with monkeypatch.context() as context:
         context.setattr(Path, "rename", publish_then_create_conflict)
-        with pytest.raises(ReviewSkillError, match="Conflicting installation"):
+        with pytest.raises(SkillError, match="Conflicting installation"):
             installation.mutate("install", newer)
 
     assert review.exists() == existing

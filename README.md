@@ -1,16 +1,16 @@
-# Professional GitHub PR Review
+# GitHub Workflow Skills
 
-Use Codex or GitHub Copilot to deliver a project increment, review a GitHub pull request, or act on feedback on your own PR. Choose the skill that matches your role.
+GitHub Workflow Skills helps you implement an increment, review a pull request, and address review feedback in Codex or GitHub Copilot.
 
-- [`implement-increment`](skills/implement-increment/) evaluates an issue proposal, implements the accepted scope, and takes the verified increment to a pull request.
-- [`review-pr`](skills/review-pr/) checks the code, test results, and discussion, then prepares a GitHub review. Run it again after the author pushes fixes to verify the changes.
-- [`address-review`](skills/address-review/) evaluates feedback on your PR, tests fixes where applicable, and prepares replies to reviewers.
-
-The skills show you what they plan to publish and wait for your approval before writing to GitHub. After publishing, they verify the result on GitHub.
+| Skill | When to use it | What it delivers |
+| --- | --- | --- |
+| [`implement-increment`](skills/implement-increment/) | You have a GitHub issue or written proposal | A decision on the proposal and, for accepted work, a verified increment delivered through a pull request |
+| [`review-pr`](skills/review-pr/) | You want an initial or follow-up review of a pull request | A review decision and any findings, verified on GitHub |
+| [`address-review`](skills/address-review/) | Your pull request has review feedback | Verified fixes and replies, plus a review request when a follow-up review is due |
 
 ## Install the skills
 
-Use the `pr-review` installer to manage all bundled skills together, or [copy the skill folders directly](#install-without-python).
+Use the `github-workflow-skills` installer to manage all bundled skills together, or [copy the skill folders directly](#install-without-python).
 
 ### Set up the installer
 
@@ -19,8 +19,8 @@ Install Git and Python 3.12 or newer. Check your Python version with `python3 --
 To use the command, clone this repository and create a virtual environment. Use these commands on macOS or Linux.
 
 ```sh
-git clone https://github.com/danieldube/github-review.git
-cd github-review
+git clone https://github.com/danieldube/github-workflow-skills.git
+cd github-workflow-skills
 python3 -m venv .venv
 . .venv/bin/activate
 ```
@@ -28,8 +28,8 @@ python3 -m venv .venv
 Use these commands in Windows PowerShell.
 
 ```powershell
-git clone https://github.com/danieldube/github-review.git
-cd github-review
+git clone https://github.com/danieldube/github-workflow-skills.git
+cd github-workflow-skills
 py -3 -m venv .venv
 .\.venv\Scripts\Activate.ps1
 ```
@@ -47,8 +47,8 @@ If you already have a release wheel, use `python -m pip install path/to/wheel.wh
 A personal installation puts all bundled skills in `~/.agents/skills/`.
 
 ```sh
-pr-review install
-pr-review status
+github-workflow-skills install
+github-workflow-skills status
 ```
 
 ### Use the skills in one repository
@@ -57,8 +57,8 @@ With the virtual environment still active, change to the repository where you wa
 
 ```sh
 cd "/path/to/your-repo"
-pr-review install --scope repo
-pr-review status --scope repo
+github-workflow-skills install --scope repo
+github-workflow-skills status --scope repo
 ```
 
 You can run these commands from elsewhere by adding `--repo /path/to/checkout`. A repository installation puts the skills in that project's `.agents/skills/`. Choose one installation scope per project to avoid duplicate skill discovery.
@@ -69,11 +69,17 @@ From this repository, copy the complete [`skills/implement-increment`](skills/im
 
 ### Check that your assistant can see the skills
 
-`pr-review status` checks the files installed by the CLI. After either installation method, open your target repository in your assistant and check that `implement-increment`, `review-pr`, and `address-review` appear.
+`github-workflow-skills status` checks the files installed by the CLI. After either installation method, open your target repository in your assistant and check that `implement-increment`, `review-pr`, and `address-review` appear.
 
 - In Codex, open `/skills`. Restart the session if the skills are missing. [Codex skill documentation](https://learn.chatgpt.com/docs/build-skills)
 - In GitHub Copilot CLI, run `/skills reload` followed by `/skills list`. [Copilot CLI skill commands](https://docs.github.com/en/copilot/how-tos/copilot-cli/customize-copilot/add-skills#skills-commands-in-the-cli)
 - In an IDE, check the skill picker and the client's configured skill directories.
+
+## Before running a skill
+
+Open the target repository in your assistant and make sure it has authenticated GitHub access for the workflow. Each skill presents a publication preview and requires your explicit approval before writing to GitHub. After publication it verifies the result.
+
+For `review-pr` and `address-review`, start with a clean working tree. These skills fetch and verify the current PR head, including for fork PRs, and use a detached checkout in the existing working tree by default so they can reuse your local build setup. If checkout would run an executable hook, the skill asks before proceeding. The skill reports the final checkout and where to recover any unpublished fixes.
 
 ## Implement an increment
 
@@ -85,13 +91,7 @@ Open the target repository in your assistant and supply a GitHub issue URL or a 
 | GitHub Copilot CLI | `/implement-increment https://github.com/OWNER/REPO/issues/42` |
 | Compatible IDE agent | `Use the implement-increment skill to evaluate and deliver this proposal: …` |
 
-The skill evaluates the proposal against project evidence and implements accepted or revised scope on an isolated branch. Publishing requires authenticated GitHub access for the target branch and PR. Review the publication preview before approving the push and PR. The skill verifies required checks on the latest revision before reporting the PR ready for review.
-
-## Before your first review
-
-Open the target repository in Codex or GitHub Copilot and make sure your assistant has authenticated GitHub access. Reviewing requires access to the code, discussion, and checks, plus permission to submit reviews. Addressing feedback requires access to the discussion and permission to push fixes to the PR branch and post replies.
-
-Start with a clean Git working tree. The review skills fetch and verify the current PR head, including for fork PRs, and check it out in your existing working tree by default. They use a detached HEAD so they can work at the exact PR commit and reuse your local build setup. If checkout would run an executable hook, the skill asks before proceeding. The skill reports where it leaves the checkout and where to recover any unpublished fixes.
+The skill evaluates the proposal against project evidence and implements accepted or revised scope on an isolated branch. It verifies required checks on the approved revision before reporting the PR ready for review.
 
 ## Review a PR
 
@@ -107,7 +107,7 @@ The skill prepares a review that approves the PR, requests changes, or leaves a 
 
 The review covers every distinct, actionable finding that meets the round’s reporting threshold and is supported by evidence. Related symptoms appear together, and existing findings stay in their original discussions.
 
-### Review again after fixes
+### Follow-up review after fixes
 
 Run the same command with the same PR URL. The skill reads the earlier review and checks whether the new changes address the findings.
 
@@ -121,25 +121,36 @@ Run the same command with the same PR URL. The skill reads the earlier review an
 
 Use the PR URL to cover outstanding feedback, or paste a review or comment permalink to focus on that feedback. The skill evaluates each finding, prepares and tests fixes where applicable, and previews any planned push and replies. You can ask for local-only work in your prompt.
 
+## Upgrade from Professional GitHub PR Review
+
+In the environment where you installed the old installer, uninstall its Python distribution and install the new one from the release wheel or updated checkout. From the updated checkout, run:
+
+```sh
+python -m pip uninstall professional-pr-review
+python -m pip install .
+```
+
+If you are using a release wheel, use its path in place of `.`. Then run `github-workflow-skills install` for a personal installation, or `github-workflow-skills install --scope repo` in each repository where you installed the skills. Reuse the same scope so the installer can update the managed skill directories in place and recover any interrupted deployment.
+
 ## Update or remove the skills
 
 To update, install the newer CLI from its checkout or wheel first. Then run the install command again to refresh the managed skills, including adding any newly bundled skills.
 
 ```sh
-pr-review install
+github-workflow-skills install
 ```
 
 Run this command to remove the managed skills.
 
 ```sh
-pr-review uninstall
+github-workflow-skills uninstall
 ```
 
 Add `--scope repo` to either command for a repository installation. The CLI stops if it finds an unmanaged copy or local edits in any bundled skill directory.
 
 ## For developers
 
-The canonical skill files are under [`skills/`](skills/), and the deployment CLI lives in [`src/professional_pr_review/`](src/professional_pr_review/). Update the [functional specification](specification/requirements.md) and [behavioral acceptance scenarios](tests/scenarios/README.md) when changing skill behavior.
+The canonical skill files are under [`skills/`](skills/), and the deployment CLI lives in [`src/github_workflow_skills/`](src/github_workflow_skills/). Update the [functional specification](specification/requirements.md) and [behavioral acceptance scenarios](tests/scenarios/README.md) when changing skill behavior.
 
 Activate the virtual environment from the [installation steps](#install-the-skills). With pip 25.1 or newer, install the project and pinned development tools, then run the checks.
 
@@ -147,8 +158,8 @@ Activate the virtual environment from the [installation steps](#install-the-skil
 python -m pip install -e . --group dev
 pre-commit install
 pre-commit run --all-files
-python -m pytest --cov=professional_pr_review --cov-report=term-missing
-pr-review validate
+python -m pytest --cov=github_workflow_skills --cov-report=term-missing
+github-workflow-skills validate
 ```
 
 From a clean checkout, build the release artifacts and check the wheel in a fresh virtual environment. These commands use the current version from `pyproject.toml` as an example. Adjust the wheel filename when the version changes.
@@ -156,9 +167,9 @@ From a clean checkout, build the release artifacts and check the wheel in a fres
 ```sh
 python -m build --outdir build/dist
 python -m twine check --strict build/dist/*
-python tests/integration/smoke_distribution.py build/dist/professional_pr_review-0.3.0-py3-none-any.whl
+python tests/integration/smoke_distribution.py build/dist/github_workflow_skills-0.4.0-py3-none-any.whl
 ```
 
-The automated tests cover deployment. The [acceptance scenarios](tests/scenarios/README.md) describe how to evaluate discovery, review behavior, and GitHub publication in both assistants, and record which checks have been performed.
+The automated tests cover deployment. The [acceptance scenarios](tests/scenarios/README.md) describe how to evaluate discovery, workflow behavior, and GitHub publication for all three skills in both assistants, and record which checks have been performed.
 
 For a release, update the version in `pyproject.toml` and all bundled `SKILL.md` files, record changes in [CHANGELOG.md](CHANGELOG.md), and run the checks above. Tag the validated revision as `vX.Y.Z` and publish its artifacts when authorized.

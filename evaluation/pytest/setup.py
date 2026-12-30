@@ -96,7 +96,7 @@ def upstream_diff(case: dict[str, Any], repo: Path) -> tuple[str, str]:
         raise HistoricalRevisionUnavailable(
             "Historical comparison is missing a review anchor path"
         )
-    # Use a fresh bare store outside github-review. Fetch exact objects, never check out or run pytest.
+    # Use a fresh bare store outside the project checkout. Fetch exact objects, never check out or run pytest.
     git(repo, "fetch", "--no-tags", f"https://github.com/{UPSTREAM}.git", base, head)
     if git(repo, "merge-base", "--all", base, head).strip() != merge_base:
         raise HistoricalRevisionUnavailable(
