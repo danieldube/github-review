@@ -3,7 +3,7 @@ name: implement-increment
 description: Evaluate a GitHub issue URL or a written issue description as technical lead and deliver an accepted project increment through a verified pull request. Use for proposed new work from an issue or description.
 license: MIT
 metadata:
-  version: "0.4.0"
+  version: "0.4.1"
 ---
 
 # Implement an increment

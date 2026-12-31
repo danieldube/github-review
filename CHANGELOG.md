@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.4.1
+
+- Use GitHub line ranges for inline review findings that need multiple contiguous lines, and verify both endpoints after publication.
+
 ## 0.4.0
 
 - Rename the project to GitHub Workflow Skills, the Python distribution and installer command to `github-workflow-skills`, and the Python package to `github_workflow_skills`.

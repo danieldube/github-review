@@ -167,7 +167,7 @@ From a clean checkout, build the release artifacts and check the wheel in a fres
 ```sh
 python -m build --outdir build/dist
 python -m twine check --strict build/dist/*
-python tests/integration/smoke_distribution.py build/dist/github_workflow_skills-0.4.0-py3-none-any.whl
+python tests/integration/smoke_distribution.py build/dist/github_workflow_skills-0.4.1-py3-none-any.whl
 ```
 
 The automated tests cover deployment. The [acceptance scenarios](tests/scenarios/README.md) describe how to evaluate discovery, workflow behavior, and GitHub publication for all three skills in both assistants, and record which checks have been performed.

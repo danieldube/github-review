@@ -4,7 +4,7 @@ build-backend = "hatchling.build"
 
 [project]
 name = "github-workflow-skills"
-version = "0.4.0"
+version = "0.4.1"
 description = "Installer for Agent Skills that implement increments, review pull requests, and address review feedback"
 readme = "README.md"
 requires-python = ">=3.12"
