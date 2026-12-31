@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.4.1
 
 - Use GitHub line ranges for inline review findings that need multiple contiguous lines, and verify both endpoints after publication.
 

@@ -3,7 +3,7 @@ name: review-pr
 description: Conduct an independent GitHub pull request review or follow-up review, assess production readiness, and submit and verify the review on GitHub. Use when asked to review a PR or revisit a GitHub review identified by URL or ID.
 license: MIT
 metadata:
-  version: "0.4.0"
+  version: "0.4.1"
 ---
 
 # Review a GitHub pull request
