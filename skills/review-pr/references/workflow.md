@@ -34,7 +34,11 @@ On every exit, leave the existing working tree at its resulting revision and rep
 
 ## Initial review
 
-Spend the bulk of review effort here. Trace affected code beyond the diff through dependencies, callers, consumers and operational flows. Cover all relevant changed files, requirements, components and engineering dimensions. Before publishing, check for omissions, disprove candidates where possible and consolidate duplicates. Complete relevant analysis before publishing a decision. If coverage is materially incomplete, record the gap and withhold approval.
+Spend the bulk of review effort here. Trace affected code beyond the diff through dependencies, callers, consumers and operational flows. Cover all relevant changed files, requirements, components and engineering dimensions.
+
+Before deciding what to publish, make a short coverage pass over the relevant changed behaviors. Use the project's requirements, existing callers and tests to identify the guarantees users and downstream consumers rely on. Trace each affected path, including unchanged code, and check which guarantees the tests actually assert. For each confirmed defect, ask what would still fail if only the observed symptom were fixed. Check surviving failures independently and report them when they have distinct causes and meet the reporting threshold. Use the [behavior-specific checks](review-methodology.md#behavior-specific-checks) where applicable.
+
+Challenge candidate findings, consolidate duplicates and complete relevant analysis before publishing a decision. State material coverage gaps and what prevented verification in the review summary. Withhold approval when coverage is materially incomplete.
 
 ## Follow-up review
 

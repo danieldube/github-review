@@ -77,7 +77,7 @@ Investigate independently before asking concise, specific questions in the relev
 
 ### R5. Review phases
 
-The initial round shall comprehensively assess all relevant changes and interactions. Before publication review coverage across files, components, requirements and dimensions and challenge findings. Finish relevant analysis before publishing and disclose materially incomplete coverage, which bars approval. Complexity or context constraints do not justify silently skipping work.
+The initial round shall comprehensively assess all relevant changes and interactions. Before publication review coverage across files, components, requirements and dimensions and challenge findings. For relevant changed behaviors, identify caller and user guarantees, trace affected paths beyond the diff, and check which guarantees tests assert. Check whether a symptom-level fix would leave another guarantee broken. Finish relevant analysis before publishing and disclose materially incomplete coverage, which bars approval. Complexity or context constraints do not justify silently skipping work.
 
 A follow-up review rebuilds context, reads the current description and full history, compares with the previously reviewed revision, verifies corrections and explanations against underlying concerns, checks regressions and performs relevant validation. An outdated line or claimed fix does not establish resolution. Apply normal scrutiny to issues introduced by corrections. Apply a higher threshold to unrelated missed findings based on production impact, mandatory requirements, significant maintenance costs and review-iteration cost. Publish genuine blockers and significant defects, and omit minor opportunistic improvements.
 
