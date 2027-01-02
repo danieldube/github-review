@@ -8,6 +8,8 @@ GitHub Workflow Skills helps you implement an increment, review a pull request, 
 | [`review-pr`](skills/review-pr/) | You want an initial or follow-up review of a pull request | A review decision and any findings, verified on GitHub |
 | [`address-review`](skills/address-review/) | Your pull request has review feedback | Verified fixes and replies, plus a review request when a follow-up review is due |
 
+The [project mission](MISSION.md) includes a planned autonomous workflow for delivering verified GitHub issues in the operator's local environment. The current release provides three standalone, interactive skills and their installer. Development plans and requirements are in the [factory specification](specification/software-factory.md) and [delivery and coverage overview](docs/roadmap.md).
+
 ## Install the skills
 
 Use the `github-workflow-skills` installer to manage all bundled skills together, or [copy the skill folders directly](#install-without-python).
