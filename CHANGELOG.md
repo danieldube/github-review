@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- Check independent caller guarantees before publishing an initial PR review, with guidance for CLI failures, deprecations and data transformations.
+
 ## 0.4.1
 
 - Use GitHub line ranges for inline review findings that need multiple contiguous lines, and verify both endpoints after publication.
